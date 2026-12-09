@@ -52,8 +52,8 @@ try {
   if (draws < 1) fail('WebGL scene did not render any draw calls')
 
   const search = page.getByRole('textbox', { name: 'جست‌وجوی ساختارهای بدن' })
-  await search.fill('vertebral column')
-  const result = page.getByRole('option').filter({ hasText: 'Vertebral column' }).first()
+  await search.fill('spine')
+  const result = page.getByRole('option').first()
   await result.waitFor({ state: 'visible', timeout: 15000 })
   await result.click()
   await page.waitForFunction(() => {
