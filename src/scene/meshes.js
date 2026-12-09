@@ -54,7 +54,8 @@ async function fetchChunk(chunk, signal) {
   // Atlas chunks normally live under this app's public/models directory, but
   // hybrid-source chunks may be hosted by a separate static asset origin.
   // Preserve absolute URLs instead of incorrectly prefixing them with BASE_URL.
-  const url = /^(https?:)?\\/\\//i.test(path) ? path : asset(path)
+  const isAbsolute = path.startsWith('https://') || path.startsWith('http://') || path.startsWith('//')
+  const url = isAbsolute ? path : asset(path)
   const res = await fetch(url, { signal })
   if (!res.ok) throw new Error(`Could not load model chunk ${chunk.url} (HTTP ${res.status}).`)
   let buf = await res.arrayBuffer()
