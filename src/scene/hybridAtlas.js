@@ -1,0 +1,75 @@
+import { BODIES } from '../bodies.js'
+import { buildZAnatomyAtlas } from './zAnatomy.js'
+
+// Hybrid source policy:
+// - Anatria's curated Z-Anatomy-derived meshes supply bones, skeletal muscles,
+//   tendons, ligaments, fasciae, cartilage and other connective structures.
+// - BodyParts3D 4.0 supplies the remaining male anatomy, including organs,
+//   vessels, nerves and other systems.
+// Both datasets use the same BodyParts3D-derived male reference coordinate frame.
+const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'connective'])
+
+export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
+  const response = await fetch(BODIES.male.atlas, { signal })
+  if (!response.ok) throw new Error('The BodyParts3D reference atlas could not be downloaded.')
+  const base = await response.json()
+  if (!Array.isArray(base.parts) || !Array.isArray(base.chunks) || !Array.isArray(base.concepts)) {
+    throw new Error('The BodyParts3D atlas has an unsupported format.')
+  }
+
+  onProgress(0.08)
+  const bodyParts = base.parts.filter((part) => !ANATRIA_SYSTEMS.has(part.system))
+  const bodyPartIds = new Set(bodyParts.map((part) => part.id))
+  const bodyConcepts = base.concepts
+    .map((concept) => ({ ...concept, elements: concept.elements.filter((id) => bodyPartIds.has(id)) }))
+    .filter((concept) => concept.elements.length)
+
+  onProgress(0.16)
+  const anatria = await buildZAnatomyAtlas({
+    signal,
+    onProgress: (fraction) => onProgress(0.16 + fraction * 0.84),
+  })
+
+  const selected = anatria.parts.filter((part) => ANATRIA_SYSTEMS.has(part.system))
+  const usedOldChunks = [...new Set(selected.map((part) => part.chunk))].sort((a, b) => a - b)
+  const chunkMap = new Map(usedOldChunks.map((oldIndex, newIndex) => [oldIndex, newIndex]))
+  const anatriaChunks = usedOldChunks.map((oldIndex) => anatria.chunks[oldIndex])
+  const offset = base.chunks.length
+
+  for (const part of selected) part.chunk = offset + chunkMap.get(part.chunk)
+
+  // Merge concept membership without duplicating a concept when both sources
+  // use the same English anatomical name.
+  const conceptMap = new Map()
+  for (const concept of [...bodyConcepts, ...anatria.concepts]) {
+    const key = String(concept.name).trim().toLowerCase()
+    if (!key) continue
+    if (!conceptMap.has(key)) conceptMap.set(key, { ...concept, elements: new Set() })
+    const target = conceptMap.get(key)
+    for (const id of concept.elements) target.elements.add(id)
+  }
+  const concepts = [...conceptMap.values()].map((concept) => ({
+    ...concept,
+    elements: [...concept.elements],
+  }))
+
+  const parts = [...bodyParts, ...selected]
+  const chunks = [...base.chunks, ...anatriaChunks]
+  return {
+    version: 'Hybrid anatomy atlas 1',
+    source: 'Anatria / Z-Anatomy for skeleton, muscles and connective tissue; BodyParts3D 4.0 for remaining anatomy',
+    sex: 'male',
+    scope: 'Hybrid adult male reference anatomy',
+    parts,
+    chunks,
+    concepts,
+    triangles: parts.reduce((sum, part) => sum + part.indexCount / 3, 0),
+    stats: {
+      bodyParts3DParts: bodyParts.length,
+      anatriaParts: selected.length,
+      anatriaManifestParts: anatria.stats.manifestOrgans,
+      anatriaFiles: anatria.stats.files,
+      totalParts: parts.length,
+    },
+  }
+}
