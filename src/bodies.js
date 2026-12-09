@@ -8,9 +8,9 @@ export const BODIES = {
   male: {
     id: 'male', label: 'مرد',
     atlas: asset('models/atlas.json'), // retained as a legacy fallback/reference
-    eyebrow: 'مرجع کالبدشناسی مرد بالغ · Z-Anatomy',
-    source: 'Z-Anatomy PC-Version FBX set',
-    credit: 'Z-Anatomy · BodyParts3D / DBCLS (CC BY-SA 4.0 / CC BY-SA 2.1 Japan)',
+    eyebrow: 'مرجع کالبدشناسی مرد بالغ · Anatria 3D',
+    source: 'Anatria 3D male GLB atlas (13 files)',
+    credit: 'Anatria 3D · Z-Anatomy / BodyParts3D · CC BY-SA 4.0',
     aliases: {
       'left lung': ['lung'], 'right lung': ['lung'],
       'left kidney': ['kidney'], 'right kidney': ['kidney'],

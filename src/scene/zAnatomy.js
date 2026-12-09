@@ -1,228 +1,248 @@
 import * as THREE from 'three'
-import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js'
-import { asset } from '../bodies.js'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { FEATURED, QUIZ } from '../data.js'
 import { ORGANS } from '../organs.js'
 
-const loader = new FBXLoader()
-const FILES = [
-  { key: 'skeletal', file: 'SkeletalSystem100.fbx', system: 'skeletal' },
-  { key: 'muscular', file: 'MuscularSystem100.fbx', system: 'muscular' },
-  { key: 'joints', file: 'Joints100.fbx', system: 'connective' },
-  { key: 'cardiovascular', file: 'CardioVascular41.fbx', system: 'cardiac' },
-  { key: 'lymphoid', file: 'LymphoidOrgans100.fbx', system: 'lymphatic' },
-  { key: 'nervous', file: 'NervousSystem100.fbx', system: 'nervous' },
-  { key: 'visceral', file: 'VisceralSystem100.fbx', system: 'digestive' },
-]
-const EXCLUDED = /\b(penis|penile|testis|testicular|testicle|scrotum|glans|external genital)\b/i
-const RESPIRATORY = /lung|trachea|bronch|airway|laryn|pharyn|nasal|respirat|pleur/i
-const URINARY = /kidney|renal|ureter|urinary|urinary bladder|urinary tract|nephro/i
-const ENDOCRINE = /thyroid|parathyroid|adrenal|suprarenal|pituitary|hypophysis|pineal|endocrine|hypothalam/i
-const REPRODUCTIVE = /ovary|ovarian|uterus|uterine|vagina|vaginal|uterine tube|fallopian|prostate|seminal vesicle|reproductive/i
-const CARDIAC = /\bheart\b|myocard|cardiac|pericard/i
-const MUSCLE = /muscle|musculus|muscular/i
-const CONNECTIVE = /ligament|tendon|fascia|bursa|cartilage|meniscus|articular disc|joint capsule/i
-const VENOUS = /vein|venous|vena\b|venae|venule/i
-const ARTERIAL = /artery|arterial|arteria|aorta|arteriole/i
+// Anatria's male atlas is a curated, named GLB distribution derived from
+// Z-Anatomy / BodyParts3D. Pin the source commit so assets cannot silently drift.
+const BASE = 'https://raw.githubusercontent.com/Nurkan1/Anatria-3D/7830e3eb02851a94fb310ed523e3966cb2aab833/public/anatomy/'
+const loader = new GLTFLoader()
+loader.setMeshoptDecoder(MeshoptDecoder)
+const draco = new DRACOLoader()
+draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/libs/draco/')
+loader.setDRACOLoader(draco)
 
-function cleanName(raw) {
-  let name = String(raw || 'Unnamed structure').replace(/\.(?:001|002|003|004|005)$/i, '').trim()
-  const side = name.match(/\.(l|r)$/i)?.[1]?.toLowerCase()
-  name = name.replace(/\.(?:l|r|m|g|t|j|i)$/i, '')
-    .replace(/\s+/g, ' ')
-    .replace(/^\(|\)$/g, '')
-    .trim() || 'Unnamed structure'
-  if (side === 'l' && !/^(left|right)\b/i.test(name)) name = `Left ${name}`
-  if (side === 'r' && !/^(left|right)\b/i.test(name)) name = `Right ${name}`
-  return name
+const CONNECTIVE = /ligament|tendon|tendinous|fascia|bursa|cartilage|meniscus|articular|joint capsule|intervertebral disc|labrum|retinaculum|aponeurosis|interosseous membrane/i
+const SENSORY = /eye|eyeball|retina|optic|cornea|sclera|iris|lens|pupil|olfactory|nose|\bear\b|cochlea|vestibul|lacrimal|auricle|concha|antihelix|antitragus|helix/i
+const BRAIN = /brain|cerebr|encephal|midbrain|cerebell|pons|medulla oblongata|thalamus|hypothalamus|telencephalon|diencephalon/i
+const VENOUS = /vein|venous|vena\b|venae|venule/i
+const CARDIAC = /\bheart\b|myocard|cardiac|pericard/i
+
+function systemOf(organ) {
+  const name = String(organ.name_en || '').toLowerCase()
+  // Connective structures are curated into their own selectable/color layer,
+  // even when the source manifest stores them under muscular or skeletal.
+  if (CONNECTIVE.test(name)) return 'connective'
+  switch (organ.system) {
+    case 'skeletal': return 'skeletal'
+    case 'muscular': return 'muscular'
+    case 'cardiovascular':
+      if (VENOUS.test(name)) return 'venous'
+      if (CARDIAC.test(name)) return 'cardiac'
+      return 'arterial'
+    case 'nervous': return SENSORY.test(name) ? 'sensory' : 'nervous'
+    case 'respiratory': return 'respiratory'
+    case 'digestive': return 'digestive'
+    case 'renal': return 'urinary'
+    case 'endocrine': return 'endocrine'
+    case 'lymphatic': return 'lymphatic'
+    case 'reproductive': return 'reproductive'
+    case 'regional': return 'regional'
+    default: return null
+  }
 }
 
-function conceptName(name) {
-  return name.toLowerCase()
+function partName(organ) {
+  return String(organ.name_en || organ.organ_id || 'Unnamed structure').replace(/\s+/g, ' ').trim()
+}
+
+function packGeometry(geometry, id, name, system, chunkIndex, serial) {
+  const position = geometry.attributes.position
+  const normal = geometry.attributes.normal
+  const index = geometry.index
+  if (!position || position.count < 3 || (index && index.count < 3)) {
+    geometry.dispose()
+    return null
+  }
+  const vertexCount = position.count
+  const indexCount = index ? index.count : position.count
+  const bytes = vertexCount * 3 * 4 + vertexCount * 3 * 2 + indexCount * 4 + 16
+  const buffer = new ArrayBuffer(bytes)
+  const positions = 0
+  const p = new Float32Array(buffer, positions, vertexCount * 3)
+  for (let i = 0; i < vertexCount; i++) {
+    p[i * 3] = position.getX(i)
+    p[i * 3 + 1] = position.getY(i)
+    p[i * 3 + 2] = position.getZ(i)
+  }
+  const normals = Math.ceil((positions + vertexCount * 3 * 4) / 2) * 2
+  const n = new Int16Array(buffer, normals, vertexCount * 3)
+  if (normal) {
+    for (let i = 0; i < vertexCount; i++) {
+      n[i * 3] = Math.round(THREE.MathUtils.clamp(normal.getX(i), -1, 1) * 32767)
+      n[i * 3 + 1] = Math.round(THREE.MathUtils.clamp(normal.getY(i), -1, 1) * 32767)
+      n[i * 3 + 2] = Math.round(THREE.MathUtils.clamp(normal.getZ(i), -1, 1) * 32767)
+    }
+  } else {
+    geometry.computeVertexNormals()
+    for (let i = 0; i < vertexCount; i++) {
+      n[i * 3] = Math.round(THREE.MathUtils.clamp(geometry.attributes.normal.getX(i), -1, 1) * 32767)
+      n[i * 3 + 1] = Math.round(THREE.MathUtils.clamp(geometry.attributes.normal.getY(i), -1, 1) * 32767)
+      n[i * 3 + 2] = Math.round(THREE.MathUtils.clamp(geometry.attributes.normal.getZ(i), -1, 1) * 32767)
+    }
+  }
+  const indices = Math.ceil((normals + vertexCount * 3 * 2) / 4) * 4
+  const ix = new Uint32Array(buffer, indices, indexCount)
+  for (let i = 0; i < indexCount; i++) ix[i] = index ? index.getX(i) : i
+  geometry.computeBoundingBox()
+  const bounds = [geometry.boundingBox.min.toArray(), geometry.boundingBox.max.toArray()]
+  geometry.dispose()
+  return {
+    buffer,
+    part: {
+      id: `anatria-${id}-${serial}`, name, system, chunk: chunkIndex,
+      positions, normals, indices, vertexCount, indexCount, bounds,
+    },
+  }
+}
+
+function conceptNames(organ) {
+  const full = partName(organ).toLowerCase()
+  const base = full
+    .replace(/\s*\((left|right|bilateral)\)$/i, '')
     .replace(/^(left|right|bilateral)\s+/i, '')
     .replace(/\s+(left|right)$/i, '')
-    .replace(/\s+/g, ' ')
     .trim()
+  return new Set([full, base])
 }
 
-function classify(fileKey, name) {
-  const n = name.toLowerCase()
-  if (EXCLUDED.test(n)) return null
-  if (fileKey === 'skeletal' || fileKey === 'muscular') {
-    if (CONNECTIVE.test(n)) return 'connective'
-    if (MUSCLE.test(n)) return 'muscular'
-  }
-  if (fileKey === 'cardiovascular') {
-    if (VENOUS.test(n)) return 'venous'
-    if (ARTERIAL.test(n)) return 'arterial'
-    if (CARDIAC.test(n)) return 'cardiac'
-    return 'arterial'
-  }
-  if (fileKey === 'visceral') {
-    if (RESPIRATORY.test(n)) return 'respiratory'
-    if (URINARY.test(n)) return 'urinary'
-    if (ENDOCRINE.test(n)) return 'endocrine'
-    if (REPRODUCTIVE.test(n)) return 'reproductive'
-    return 'digestive'
-  }
-  return FILES.find((f) => f.key === fileKey)?.system ?? null
-}
-
-function getMeshes(group) {
-  const found = []
-  group.updateMatrixWorld(true)
-  group.traverse((object) => {
-    if (!object.isMesh || !object.geometry?.attributes?.position) return
-    const name = cleanName(object.name || object.geometry.name)
-    const system = classify(group.userData.systemKey, name)
-    if (!system) return
-    const geometry = object.geometry.clone()
-    geometry.applyMatrix4(object.matrixWorld)
-    if (!geometry.index) {
-      const count = geometry.attributes.position.count
-      const ids = new Uint32Array(count)
-      for (let i = 0; i < count; i++) ids[i] = i
-      geometry.setIndex(new THREE.BufferAttribute(ids, 1))
-    }
-    if (!geometry.attributes.normal) geometry.computeVertexNormals()
-    geometry.computeBoundingBox()
-    if (!geometry.boundingBox || geometry.attributes.position.count < 3) {
-      geometry.dispose()
-      return
-    }
-    found.push({ name, system, geometry })
-  })
-  return found
-}
-
-function packChunk(entries, scale, offset, prefix) {
-  const prepared = []
-  let bytes = 0
-  for (const entry of entries) {
-    const g = entry.geometry
-    g.scale(scale, scale, scale)
-    g.translate(offset.x, offset.y, offset.z)
-    g.computeBoundingBox()
-    const positionAttribute = g.attributes.position
-    const normalAttribute = g.attributes.normal
-    const vertexCount = positionAttribute.count
-    const indexCount = g.index.count
-    const pos = new Float32Array(vertexCount * 3)
-    const normal = new Float32Array(vertexCount * 3)
-    for (let v = 0; v < vertexCount; v++) {
-      pos[v * 3] = positionAttribute.getX(v)
-      pos[v * 3 + 1] = positionAttribute.getY(v)
-      pos[v * 3 + 2] = positionAttribute.getZ(v)
-      normal[v * 3] = normalAttribute.getX(v)
-      normal[v * 3 + 1] = normalAttribute.getY(v)
-      normal[v * 3 + 2] = normalAttribute.getZ(v)
-    }
-    const idx = g.index.array
-    bytes = Math.ceil(bytes / 4) * 4
-    const positions = bytes; bytes += vertexCount * 3 * 4
-    bytes = Math.ceil(bytes / 2) * 2
-    const normals = bytes; bytes += vertexCount * 3 * 2
-    bytes = Math.ceil(bytes / 4) * 4
-    const indices = bytes; bytes += indexCount * 4
-    const box = g.boundingBox
-    prepared.push({
-      entry, positions, normals, indices, vertexCount, indexCount,
-      bounds: [box.min.toArray(), box.max.toArray()],
-      sourcePositions: pos, sourceNormals: normal, sourceIndices: idx,
-    })
-  }
-  const buffer = new ArrayBuffer(bytes)
-  for (const p of prepared) {
-    new Float32Array(buffer, p.positions, p.vertexCount * 3).set(p.sourcePositions)
-    const n = new Int16Array(buffer, p.normals, p.vertexCount * 3)
-    for (let i = 0; i < p.sourceNormals.length; i++) n[i] = Math.max(-32767, Math.min(32767, Math.round(p.sourceNormals[i] * 32767)))
-    new Uint32Array(buffer, p.indices, p.indexCount).set(p.sourceIndices)
-  }
-  for (const entry of entries) entry.geometry.dispose()
-  return { buffer, parts: prepared.map((p, i) => ({
-    id: `za-${prefix}-${i}`, 
-    name: p.entry.name,
-    system: p.entry.system,
-    positions: p.positions,
-    normals: p.normals,
-    indices: p.indices,
-    vertexCount: p.vertexCount,
-    indexCount: p.indexCount,
-    bounds: p.bounds,
-  })) }
-}
-
-/** Parse the supplied FBX set into the packed geometry format used by the existing atlas renderer. */
+/** Convert all Anatria male GLBs into the atlas renderer's existing packed format. */
 export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
-  const chunks = []
-  const parts = []
-  const conceptMap = new Map()
+  const manifestResponse = await fetch(BASE + 'manifest.json', { signal })
+  if (!manifestResponse.ok) throw new Error('The Anatria male atlas manifest could not be downloaded.')
+  const manifest = await manifestResponse.json()
+  if (!Array.isArray(manifest.organs) || !Array.isArray(manifest.systems)) {
+    throw new Error('The Anatria manifest has an unsupported format.')
+  }
+
+  const files = [...new Set(manifest.organs.map((organ) => organ.mesh_file))].sort()
+  const organsByFile = new Map()
+  for (const organ of manifest.organs) {
+    if (!organsByFile.has(organ.mesh_file)) organsByFile.set(organ.mesh_file, [])
+    organsByFile.get(organ.mesh_file).push(organ)
+  }
+
   const conceptTerms = new Set([
     ...FEATURED.flatMap((item) => item.concepts),
     ...QUIZ.flatMap((item) => item.concepts),
     ...Object.values(ORGANS).flatMap((item) => item.concepts),
     'skull', 'cranium', 'vertebral column', 'spine', 'lung', 'kidney', 'heart', 'liver', 'stomach', 'brain',
   ].map((name) => name.toLowerCase()))
-  let canonicalBounds = null
-  let scale = 1
-  let offset = new THREE.Vector3()
+
+  const parts = []
+  const chunks = []
+  const conceptMap = new Map()
+  let serial = 0
   let triangles = 0
+  let mappedOrgans = 0
 
-  for (let i = 0; i < FILES.length; i++) {
+  for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
-    const spec = FILES[i]
-    const group = await loader.loadAsync(asset(`models/z-anatomy/${spec.file}`), (event) => {
-      if (event.total) onProgress((i + event.loaded / event.total) / FILES.length)
+    const file = files[fileIndex]
+    const response = await fetch(BASE + file, { signal })
+    if (!response.ok) throw new Error(`Could not download Anatria ${file} (${response.status}).`)
+    const bytes = await response.arrayBuffer()
+    if (bytes.byteLength < 20 || new DataView(bytes).getUint32(0, true) !== 0x46546c67) {
+      throw new Error(`The downloaded ${file} is not a valid GLB file.`)
+    }
+
+    const gltf = await loader.parseAsync(bytes, BASE)
+    gltf.scene.updateMatrixWorld(true)
+    const nodes = new Map()
+    gltf.scene.traverse((object) => {
+      if (!object.name) return
+      nodes.set(object.name, object)
+      nodes.set(THREE.PropertyBinding.sanitizeNodeName(object.name), object)
+      if (object.userData?.name) {
+        nodes.set(object.userData.name, object)
+        nodes.set(THREE.PropertyBinding.sanitizeNodeName(object.userData.name), object)
+      }
     })
-    group.userData.systemKey = spec.key
-    const entries = getMeshes(group)
-    group.clear()
-    if (signal?.aborted) {
-      entries.forEach((entry) => entry.geometry.dispose())
-      throw new DOMException('Aborted', 'AbortError')
-    }
-    if (!entries.length) throw new Error(`No usable anatomical meshes found in ${spec.file}.`)
 
-    // The complete skeletal reference defines the shared body scale and origin.
-    if (i === 0) {
-      canonicalBounds = new THREE.Box3()
-      for (const entry of entries) canonicalBounds.union(entry.geometry.boundingBox)
-      const height = canonicalBounds.max.y - canonicalBounds.min.y
-      if (canonicalBounds.isEmpty() || !Number.isFinite(height) || height <= 0) {
-        entries.forEach((entry) => entry.geometry.dispose())
-        throw new Error('The Z-Anatomy reference body has invalid dimensions.')
-      }
-      scale = 1.73 / height
-      const centreX = (canonicalBounds.min.x + canonicalBounds.max.x) / 2
-      const centreZ = (canonicalBounds.min.z + canonicalBounds.max.z) / 2
-      offset = new THREE.Vector3(-centreX * scale, -canonicalBounds.min.y * scale, -centreZ * scale)
-    }
-
-    // Pack and release one FBX at a time to keep peak memory use manageable.
-    const packed = packChunk(entries, scale, offset, spec.key)
     const chunkIndex = chunks.length
-    chunks.push({ buffer: packed.buffer, bytes: packed.buffer.byteLength, url: spec.file })
-    for (const part of packed.parts) {
-      part.chunk = chunkIndex
-      parts.push(part)
-      triangles += part.indexCount / 3
-      const full = part.name.toLowerCase()
-      const base = conceptName(part.name)
-      const names = new Set([full, base])
-      for (const term of conceptTerms) {
-        const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-        if (new RegExp(`(?:^|\\b)${escaped}(?:$|\\b)`, 'i').test(full)) names.add(term)
-      }
-      for (const name of names) {
-        if (!name) continue
-        if (!conceptMap.has(name)) conceptMap.set(name, new Set())
-        conceptMap.get(name).add(part.id)
+    const chunkParts = []
+    for (const organ of organsByFile.get(file) || []) {
+      const node = nodes.get(organ.node) || nodes.get(THREE.PropertyBinding.sanitizeNodeName(organ.node))
+      if (!node) continue
+      const system = systemOf(organ)
+      if (!system) continue
+      const meshes = []
+      if (node.isMesh) meshes.push(node)
+      else node.traverse((child) => { if (child.isMesh) meshes.push(child) })
+      if (!meshes.length) continue
+
+      for (const mesh of meshes) {
+        const geometry = mesh.geometry.clone()
+        geometry.applyMatrix4(mesh.matrixWorld)
+        if (!geometry.attributes.normal) geometry.computeVertexNormals()
+        const packed = packGeometry(geometry, organ.organ_id, partName(organ), system, chunkIndex, serial++)
+        if (!packed) continue
+        packed.part._buffer = packed.buffer
+        chunkParts.push(packed.part)
+        parts.push(packed.part)
+        triangles += packed.part.indexCount / 3
+        mappedOrgans++
+
+        const names = conceptNames(organ)
+        const full = partName(organ).toLowerCase()
+        if (BRAIN.test(full)) names.add('brain')
+        if (/vertebra|atlas \(c1\)|axis \(c2\)|sacrum|coccyx|intervertebral disc/i.test(full)) {
+          names.add('spine')
+          names.add('vertebral column')
+        }
+        for (const term of conceptTerms) {
+          const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+          if (new RegExp(`(?:^|\\b)${escaped}(?:$|\\b)`, 'i').test(full)) names.add(term)
+        }
+        // Common left/right names should resolve to one concept, while the exact
+        // side-specific name remains searchable as well.
+        for (const name of names) {
+          if (!name) continue
+          if (!conceptMap.has(name)) conceptMap.set(name, new Set())
+          conceptMap.get(name).add(packed.part.id)
+        }
       }
     }
-    onProgress((i + 1) / FILES.length)
+
+    if (!chunkParts.length) throw new Error(`No recognized anatomical structures were found in ${file}.`)
+    let size = 0
+    const prepared = chunkParts.map((part) => {
+      size = Math.ceil(size / 4) * 4
+      const positions = size; size += part.vertexCount * 3 * 4
+      size = Math.ceil(size / 2) * 2
+      const normals = size; size += part.vertexCount * 3 * 2
+      size = Math.ceil(size / 4) * 4
+      const indices = size; size += part.indexCount * 4
+      return { part, positions, normals, indices }
+    })
+    const packedBuffer = new ArrayBuffer(size)
+    for (const item of prepared) {
+      const { part } = item
+      new Float32Array(packedBuffer, item.positions, part.vertexCount * 3)
+        .set(new Float32Array(part._buffer, part.positions, part.vertexCount * 3))
+      new Int16Array(packedBuffer, item.normals, part.vertexCount * 3)
+        .set(new Int16Array(part._buffer, part.normals, part.vertexCount * 3))
+      new Uint32Array(packedBuffer, item.indices, part.indexCount)
+        .set(new Uint32Array(part._buffer, part.indices, part.indexCount))
+      part.positions = item.positions
+      part.normals = item.normals
+      part.indices = item.indices
+      delete part._buffer
+    }
+    chunks.push({ buffer: packedBuffer, bytes: packedBuffer.byteLength, url: file })
+    onProgress((fileIndex + 1) / files.length)
   }
 
   const concepts = [...conceptMap].map(([name, elements]) => ({ name, elements: [...elements] }))
-  if (!parts.length) throw new Error('No anatomical structures were found in the Z-Anatomy FBX files.')
-  return { source: 'Z-Anatomy PC-Version FBX set', parts, concepts, chunks, triangles }
+  if (!parts.length) throw new Error('No anatomical structures were found in the Anatria male GLB files.')
+  if (mappedOrgans < manifest.organs.length) {
+    console.warn(`Anatria: mapped ${mappedOrgans} of ${manifest.organs.length} manifest structures.`)
+  }
+  return {
+    source: 'Anatria 3D · Z-Anatomy / BodyParts3D · CC BY-SA 4.0',
+    parts, concepts, chunks, triangles,
+    stats: { mappedOrgans, manifestOrgans: manifest.organs.length, files: files.length },
+  }
 }

@@ -32,17 +32,19 @@ This is a reference assembly with whole-body surface and selected organs, includ
 
 **Muscles, vessels, nerves and glands.** 1,422 further BodyParts3D 4.0 structures (muscles, arteries, veins, peripheral nerves, connective tissue, endocrine glands, the esophagus, stomach, tongue, salivary glands and nasal/pharyngeal parts) are carried onto the female body by the bones around them: every vertex follows a distance-weighted blend of its nearest bones' male → female fits. Structures the female set already has (heart and coronary vessels, kidneys and renal vessels, brain, spinal cord, eyes) and male-only structures are left out. Same script, `female-11` to `female-15.bin.gz`; again approximations, not female scan data. It is not a complete model of every human structure or a single-person scan. Eight placenta/umbilical structures are classified under Pregnancy reference and hidden by default.
 
-## Z-Anatomy male reference body
+## Anatria 3D male reference body
 
-The male reference body now uses the Z-Anatomy PC-Version FBX model set, created by the Z-Anatomy project and derived in part from BodyParts3D:
+The male reference model now uses the ready-to-load GLB atlas distributed by **Anatria 3D**. The male meshes are derived from Z-Anatomy and BodyParts3D and are distributed under **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**.
 
-- Z-Anatomy — the libre 3D atlas of anatomy. Model/design attribution: Gauthier Kervyn and Z-Anatomy contributors. CC BY-SA 4.0 International.
-- Original BodyParts3D source: © The Database Center for Life Science (DBCLS), CC BY-SA 2.1 Japan.
-- PC-Version FBX source repository: https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX
-- Z-Anatomy project and license: https://github.com/LluisV/Z-Anatomy/blob/PC-Version/README.md
-- Model-specific upstream license notes: https://github.com/LluisV/Z-Anatomy/blob/PC-Version/Resources/Models/License.txt
-- CC BY-SA 4.0 terms: https://creativecommons.org/licenses/by-sa/4.0/
+- Anatria 3D source repository: https://github.com/Nurkan1/Anatria-3D
+- Original model project: Z-Anatomy — https://github.com/Z-Anatomy/Models-of-human-anatomy
+- Upstream model data: BodyParts3D / DBCLS.
+- Exact Anatria source commit used by this application: `7830e3eb02851a94fb310ed523e3966cb2aab833`.
+- Anatria's model notices and attribution chain: https://github.com/Nurkan1/Anatria-3D/blob/main/NOTICE
+- License: https://creativecommons.org/licenses/by-sa/4.0/
 
-The FBX meshes are imported into the viewer, transformed into the viewer's meter/Y-up coordinate system, grouped into the existing interactive system layers, and packed at runtime. These are technical and presentation adaptations; the Z-Anatomy-derived model data and adaptations remain available under the applicable ShareAlike terms. The upstream model license also identifies additional third-party contributions with their own attribution and license terms; consult the upstream model-specific license before reusing those individual components separately.
+This application loads the 13 male GLB files and the corresponding manifest from the pinned Anatria commit. The manifest contains 3,478 named structures. Geometry is converted at runtime into the existing atlas renderer's packed buffers and curated into the application's selectable/color-coded layers. The Anatria source groups are preserved through the mapping, including regional anatomy, connective structures and male reproductive anatomy.
 
-The supplied FBX files are retained under `public/models/z-anatomy/`. The `regions` and `references` files are included as source assets but are not currently rendered as body layers. A small set of external reproductive meshes is excluded from the student-facing male view, consistent with the prior atlas presentation.
+The female reference body remains a separate Human Reference Atlas source under CC BY 4.0. The two reference bodies are not merged into one mesh or manifest; their different source datasets and license terms remain separate.
+
+Anatria's male model is an educational reference, not a clinical tool. The number of named structures in the manifest does not by itself guarantee that every anatomical feature is complete or suitable for clinical use.

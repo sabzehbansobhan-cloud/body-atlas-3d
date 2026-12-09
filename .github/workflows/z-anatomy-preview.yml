@@ -1,0 +1,60 @@
+name: Build Z-Anatomy preview
+
+on:
+  push:
+    branches:
+      - feature/z-anatomy-glb-integration
+
+permissions:
+  contents: write
+
+concurrency:
+  group: body-atlas-z-anatomy-preview
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Z-Anatomy branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/z-anatomy-glb-integration
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build website
+        run: npm run build
+
+      - name: Verify assets and models
+        run: npm run check
+
+      - name: Check out the existing GitHub Pages site
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Add isolated Z-Anatomy preview
+        run: |
+          mkdir -p site/z-anatomy-preview
+          cp -a dist/. site/z-anatomy-preview/
+          touch site/.nojekyll
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add z-anatomy-preview .nojekyll
+          if git diff --cached --quiet; then
+            echo "Preview is already up to date"
+          else
+            git commit -m "Deploy Z-Anatomy preview"
+            git push origin gh-pages
+          fi
