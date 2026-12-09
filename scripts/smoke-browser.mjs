@@ -66,6 +66,24 @@ try {
   })
   if (!spine.parts) fail('vertebral-column search returned no selectable parts')
 
+  // Verify that Anatria's distinctive structures are searchable and selectable
+  // through the same atlas index used by the production UI.
+  for (const term of ['Articular capsule of knee joint', 'Calcaneal tendon', 'Cornea', 'brain']) {
+    await search.fill(term)
+    const option = page.getByRole('option').first()
+    await option.waitFor({ state: 'visible', timeout: 15000 })
+    await option.click()
+    await page.waitForFunction(() => {
+      const selection = window.__atlas.getState().selection
+      return selection && selection.partIds.length > 0
+    })
+    const selected = await page.evaluate(() => {
+      const s = window.__atlas.getState().selection
+      return { name: s.name, parts: s.partIds.length }
+    })
+    if (!selected.parts) fail('Anatria structure search returned no selectable parts for: ' + term)
+  }
+
   await page.getByRole('radio', { name: 'زن' }).click()
   await page.waitForFunction(() => {
     const s = window.__atlas.getState()
@@ -89,7 +107,7 @@ try {
   if (state.body !== 'male' || !state.ready || state.error) fail('male atlas failed after switching back: ' + JSON.stringify(state))
   if (pageErrors.length) fail('browser runtime errors: ' + pageErrors.join(' | '))
 
-  console.log('Browser smoke test OK: male GLB scene rendered (' + draws + ' draw calls), spine search selected ' + spine.parts + ' parts, female atlas loaded, and switching back to male succeeded.')
+  console.log('Browser smoke test OK: Anatria male scene rendered (' + draws + ' draw calls), spine search selected ' + spine.parts + ' parts, female atlas loaded, and switching back to male succeeded.')
 } finally {
   if (browser) await browser.close()
   server.kill('SIGTERM')
