@@ -1,5 +1,6 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { buildZAnatomyAtlas } from '../src/scene/zAnatomy.js'
 
 const BASE = 'https://raw.githubusercontent.com/lucaspalharesbarbosa/astronaut-health-intelligence-platform/53b679287cc618724a175063cb7e8ed0c9587f4d/frontend/web/public/anatomy/'
 const fail = (message) => { throw new Error(message) }
@@ -62,4 +63,21 @@ for (const file of manifest.systems) {
   console.log(`✓ ${file.file}: ${parsedMeshes} structures, ${file.triangles.toLocaleString()} triangles, Meshopt decoded`)
 }
 if (totalStructures !== manifest.structures.length) fail('total parsed structure count differs from manifest')
-console.log(`Z-Anatomy OK: ${totalStructures} structures, ${totalTriangles.toLocaleString()} triangles across ${manifest.systems.length} GLB files.`)
+
+// Exercise the exact adapter used by the application, not just the raw GLB decoder.
+const atlas = await buildZAnatomyAtlas({})
+if (atlas.parts.length !== manifest.structures.length) {
+  fail('application adapter produced ' + atlas.parts.length + ' parts; manifest has ' + manifest.structures.length)
+}
+if (atlas.chunks.length !== manifest.systems.length) {
+  fail('application adapter produced ' + atlas.chunks.length + ' chunks; expected ' + manifest.systems.length)
+}
+if (atlas.triangles !== totalTriangles) {
+  fail('application adapter triangle count ' + atlas.triangles + ' differs from manifest ' + totalTriangles)
+}
+const concepts = new Set(atlas.concepts.map((concept) => concept.name))
+for (const name of ['skull', 'spine', 'vertebral column', 'femur', 'heart', 'lung', 'kidney', 'liver', 'stomach', 'brain']) {
+  if (!concepts.has(name)) fail('application adapter did not expose the expected concept: ' + name)
+}
+console.log('Application adapter OK: ' + atlas.parts.length + ' parts, ' + atlas.triangles.toLocaleString() + ' triangles, ' + atlas.concepts.length + ' searchable concepts.')
+console.log('Z-Anatomy OK: ' + totalStructures + ' structures, ' + totalTriangles.toLocaleString() + ' triangles across ' + manifest.systems.length + ' GLB files.')
