@@ -31,3 +31,14 @@ This is a reference assembly with whole-body surface and selected organs, includ
 **Completed skeleton.** The skull, mandible, hyoid, ribcage, sternum, clavicles, scapulae, arm, hand and foot bones of the female body are 224 BodyParts3D 4.0 meshes (© DBCLS, CC BY 4.0) from the male reference, fitted region by region to the female landmarks: the skull to the brain, eyes and atlas vertebra; the ribcage and shoulder girdle to the thoracic spine and lungs; the arms rotated at the shoulder into the female pose read from the skin; the feet placed under each tibia. They are approximations of female bones, not female scan data. Built by `scripts/build-female-skeleton.mjs` into `female-10.bin.gz`.
 
 **Muscles, vessels, nerves and glands.** 1,422 further BodyParts3D 4.0 structures (muscles, arteries, veins, peripheral nerves, connective tissue, endocrine glands, the esophagus, stomach, tongue, salivary glands and nasal/pharyngeal parts) are carried onto the female body by the bones around them: every vertex follows a distance-weighted blend of its nearest bones' male → female fits. Structures the female set already has (heart and coronary vessels, kidneys and renal vessels, brain, spinal cord, eyes) and male-only structures are left out. Same script, `female-11` to `female-15.bin.gz`; again approximations, not female scan data. It is not a complete model of every human structure or a single-person scan. Eight placenta/umbilical structures are classified under Pregnancy reference and hidden by default.
+
+
+## Hybrid male reference body: Anatria / Z-Anatomy + BodyParts3D
+
+The male reference body is assembled at runtime from two non-overlapping geometry layers:
+
+- **Skeleton and skeletal muscles:** Anatria 3D's named male GLB atlas, derived from Z-Anatomy and upstream BodyParts3D. The application pins Anatria source commit `7830e3eb02851a94fb310ed523e3966cb2aab833`. The Anatria distribution is licensed CC BY-SA 4.0. Z-Anatomy model project: https://github.com/Z-Anatomy/Models-of-human-anatomy
+- **Connective tissue:** Anatria's named tendons, ligaments, fasciae, cartilage, bursae, joint capsules, menisci and related structures, classified into a separate selectable layer.
+- **Organs and remaining systems:** BodyParts3D 4.0 geometry and FMA concepts under CC BY 4.0, as described above. BodyParts3D skeletal, muscular and connective categories are excluded from the male runtime layer where the Anatria layer is used, avoiding duplicate copies of those structures.
+
+The Anatria GLB geometry is transformed into the viewer's packed buffer format in the browser. BodyParts3D's pre-packed chunks are loaded as the remaining layer. The datasets share the BodyParts3D-derived adult male reference, but this is a hybrid educational assembly, not a single clinical scan. Visual alignment, source coverage and anatomical completeness still require review; the source datasets do not guarantee every structure is represented.
