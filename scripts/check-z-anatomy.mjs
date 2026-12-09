@@ -1,6 +1,6 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
-import { buildZAnatomyAtlas } from '../src/scene/zAnatomy.js'
+import { createServer } from 'vite'
 
 const BASE = 'https://raw.githubusercontent.com/lucaspalharesbarbosa/astronaut-health-intelligence-platform/53b679287cc618724a175063cb7e8ed0c9587f4d/frontend/web/public/anatomy/'
 const fail = (message) => { throw new Error(message) }
@@ -65,7 +65,19 @@ for (const file of manifest.systems) {
 if (totalStructures !== manifest.structures.length) fail('total parsed structure count differs from manifest')
 
 // Exercise the exact adapter used by the application, not just the raw GLB decoder.
-const atlas = await buildZAnatomyAtlas({})
+const vite = await createServer({
+  configFile: false,
+  server: { middlewareMode: true },
+  appType: 'custom',
+  logLevel: 'error',
+})
+let atlas
+try {
+  const adapter = await vite.ssrLoadModule('/src/scene/zAnatomy.js')
+  atlas = await adapter.buildZAnatomyAtlas({})
+} finally {
+  await vite.close()
+}
 if (atlas.parts.length !== manifest.structures.length) {
   fail('application adapter produced ' + atlas.parts.length + ' parts; manifest has ' + manifest.structures.length)
 }
