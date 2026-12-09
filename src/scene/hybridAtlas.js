@@ -2,13 +2,13 @@ import { BODIES } from '../bodies.js'
 import { buildZAnatomyAtlas } from './zAnatomy.js'
 
 // Hybrid source policy:
-// - Anatria's curated Z-Anatomy-derived meshes supply bones, skeletal muscles,
-//   selected tendons, ligaments and cartilage (broad fascia sheets are excluded).
+// - Anatria's curated Z-Anatomy-derived meshes supply bones, separately selectable
+//   superficial/deep skeletal muscles, selected tendons, ligaments and cartilage.
 // - BodyParts3D connective meshes are removed to prevent overlapping duplicate layers.
 // - BodyParts3D 4.0 supplies the remaining male anatomy, including organs,
 //   vessels, nerves and other systems.
 // Both datasets use the same BodyParts3D-derived male reference coordinate frame.
-const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'connective'])
+const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular_superficial', 'muscular_deep', 'connective'])
 // Keep the head and upper-cervical skeletal meshes from BodyParts3D so they
 // remain registered to its brain and cranial contents. The Anatria head bones
 // are intentionally omitted from the hybrid replacement layer.
