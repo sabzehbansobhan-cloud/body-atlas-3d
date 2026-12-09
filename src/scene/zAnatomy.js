@@ -20,8 +20,8 @@ const CONNECTIVE = /ligament|tendon|tendinous|bursa|cartilage|meniscus|articular
 // Exclude broad superficial fascia sheets that look like a body-wide shell,
 // plus the epicranial aponeurosis until a scalp/skin surface is available.
 // Do not match muscle names such as tensor fasciae latae.
-const FASCIA = /^(?:dorsal fascia of hand|superficial layer of temporal fascia|deep fascia of .+|thoracolumbar fascia|fascia lata)(?: \\((?:left|right)\\))?$/i
-const MISLEADING_SURFACE_SHEETS = /^epicranial aponeurosis(?: \\((?:left|right)\\))?$/i
+const FASCIA = /^(?:dorsal fascia of hand|superficial layer of temporal fascia|deep fascia of .+|thoracolumbar fascia|fascia lata)(?: \((?:left|right)\))?$/i
+const MISLEADING_SURFACE_SHEETS = /^epicranial aponeurosis(?: \((?:left|right)\))?$/i
 const SENSORY = /eye|eyeball|retina|optic|cornea|sclera|iris|lens|pupil|olfactory|nose|\bear\b|cochlea|vestibul|lacrimal|auricle|concha|antihelix|antitragus|helix/i
 const BRAIN = /brain|cerebr|encephal|midbrain|cerebell|pons|medulla oblongata|thalamus|hypothalamus|telencephalon|diencephalon/i
 const VENOUS = /vein|venous|vena\b|venae|venule/i
