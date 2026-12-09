@@ -49,6 +49,7 @@ for (const s of SYSTEMS) {
 
 /** Fetch a packed chunk; static hosts may or may not add Content-Encoding for .gz. */
 async function fetchChunk(chunk, signal) {
+  if (chunk.buffer instanceof ArrayBuffer) return chunk.buffer
   const useGzip = !!chunk.gzip && typeof DecompressionStream !== 'undefined'
   const res = await fetch(asset(useGzip ? chunk.gzip : chunk.url), { signal })
   if (!res.ok) throw new Error(`Could not load ${chunk.url}`)

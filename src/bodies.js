@@ -7,11 +7,15 @@ export const asset = (p) => import.meta.env.BASE_URL + p.replace(/^\//, '')
 export const BODIES = {
   male: {
     id: 'male', label: 'مرد',
-    atlas: asset('models/atlas.json'),
-    eyebrow: 'مرجع کالبدشناسی مرد بالغ · انسان خردمند',
-    source: 'BodyParts3D 4.0',
-    credit: 'BodyParts3D 4.0 © DBCLS (CC BY 4.0)',
-    aliases: {},
+    atlas: asset('models/atlas.json'), // retained as a legacy fallback/reference
+    eyebrow: 'مرجع کالبدشناسی مرد بالغ · Z-Anatomy',
+    source: 'Z-Anatomy PC-Version FBX set',
+    credit: 'Z-Anatomy · BodyParts3D / DBCLS (CC BY-SA 4.0 / CC BY-SA 2.1 Japan)',
+    aliases: {
+      'left lung': ['lung'], 'right lung': ['lung'],
+      'left kidney': ['kidney'], 'right kidney': ['kidney'],
+      'vertebral column': ['spine'], 'skull': ['cranium'],
+    },
     blurbs: {},
   },
   female: {

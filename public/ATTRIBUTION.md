@@ -31,3 +31,18 @@ This is a reference assembly with whole-body surface and selected organs, includ
 **Completed skeleton.** The skull, mandible, hyoid, ribcage, sternum, clavicles, scapulae, arm, hand and foot bones of the female body are 224 BodyParts3D 4.0 meshes (© DBCLS, CC BY 4.0) from the male reference, fitted region by region to the female landmarks: the skull to the brain, eyes and atlas vertebra; the ribcage and shoulder girdle to the thoracic spine and lungs; the arms rotated at the shoulder into the female pose read from the skin; the feet placed under each tibia. They are approximations of female bones, not female scan data. Built by `scripts/build-female-skeleton.mjs` into `female-10.bin.gz`.
 
 **Muscles, vessels, nerves and glands.** 1,422 further BodyParts3D 4.0 structures (muscles, arteries, veins, peripheral nerves, connective tissue, endocrine glands, the esophagus, stomach, tongue, salivary glands and nasal/pharyngeal parts) are carried onto the female body by the bones around them: every vertex follows a distance-weighted blend of its nearest bones' male → female fits. Structures the female set already has (heart and coronary vessels, kidneys and renal vessels, brain, spinal cord, eyes) and male-only structures are left out. Same script, `female-11` to `female-15.bin.gz`; again approximations, not female scan data. It is not a complete model of every human structure or a single-person scan. Eight placenta/umbilical structures are classified under Pregnancy reference and hidden by default.
+
+## Z-Anatomy male reference body
+
+The male reference body now uses the Z-Anatomy PC-Version FBX model set, created by the Z-Anatomy project and derived in part from BodyParts3D:
+
+- Z-Anatomy — the libre 3D atlas of anatomy. Model/design attribution: Gauthier Kervyn and Z-Anatomy contributors. CC BY-SA 4.0 International.
+- Original BodyParts3D source: © The Database Center for Life Science (DBCLS), CC BY-SA 2.1 Japan.
+- PC-Version FBX source repository: https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX
+- Z-Anatomy project and license: https://github.com/LluisV/Z-Anatomy/blob/PC-Version/README.md
+- Model-specific upstream license notes: https://github.com/LluisV/Z-Anatomy/blob/PC-Version/Resources/Models/License.txt
+- CC BY-SA 4.0 terms: https://creativecommons.org/licenses/by-sa/4.0/
+
+The FBX meshes are imported into the viewer, transformed into the viewer's meter/Y-up coordinate system, grouped into the existing interactive system layers, and packed at runtime. These are technical and presentation adaptations; the Z-Anatomy-derived model data and adaptations remain available under the applicable ShareAlike terms. The upstream model license also identifies additional third-party contributions with their own attribution and license terms; consult the upstream model-specific license before reusing those individual components separately.
+
+The supplied FBX files are retained under `public/models/z-anatomy/`. The `regions` and `references` files are included as source assets but are not currently rendered as body layers. A small set of external reproductive meshes is excluded from the student-facing male view, consistent with the prior atlas presentation.
