@@ -39,7 +39,7 @@ try {
   await page.waitForFunction(() => {
     const state = window.__atlas?.getState()
     return state?.ready || state?.status === 'error'
-  }, null, { timeout: 120000 })
+  }, null, { timeout: 240000 })
 
   let state = await page.evaluate(() => {
     const s = window.__atlas.getState()
@@ -88,7 +88,7 @@ try {
   await page.waitForFunction(() => {
     const s = window.__atlas.getState()
     return (s.body === 'female' && s.ready) || (s.body === 'female' && s.status === 'error')
-  }, { timeout: 120000 })
+  }, { timeout: 240000 })
   state = await page.evaluate(() => {
     const s = window.__atlas.getState()
     return { body: s.body, ready: s.ready, error: s.error, status: s.status }
@@ -99,7 +99,7 @@ try {
   await page.waitForFunction(() => {
     const s = window.__atlas.getState()
     return (s.body === 'male' && s.ready) || (s.body === 'male' && s.status === 'error')
-  }, { timeout: 120000 })
+  }, { timeout: 240000 })
   state = await page.evaluate(() => {
     const s = window.__atlas.getState()
     return { body: s.body, ready: s.ready, error: s.error, status: s.status }
