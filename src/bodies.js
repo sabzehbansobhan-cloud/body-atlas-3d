@@ -11,7 +11,14 @@ export const BODIES = {
     eyebrow: 'مرجع کالبدشناسی مرد بالغ · انسان خردمند',
     source: 'BodyParts3D 4.0',
     credit: 'BodyParts3D 4.0 © DBCLS (CC BY 4.0)',
-    aliases: {},
+    aliases: {
+      // A searchable umbrella entry for the existing BodyParts3D penile structures.
+      // Keep vessels included so one selection highlights the complete local group.
+      penis: [
+        'glans penis', 'corpus spongiosum of penis', 'corpus cavernosum of penis',
+        'dorsal artery of penis', 'deep dorsal vein of penis', 'superficial dorsal vein of penis',
+      ],
+    },
     blurbs: {},
   },
   female: {
