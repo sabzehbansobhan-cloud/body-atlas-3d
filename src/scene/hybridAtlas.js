@@ -22,6 +22,20 @@ function isBodyPartsHeadMuscle(part) {
 function isAnatriaDeepHeadMuscle(part) {
   return part.system === 'muscular_deep' && part.bounds?.[0]?.[1] > 1.48
 }
+// Normalize muscle names across the two atlases (for example,
+// “Left rectus capitis posterior major” and
+// “Rectus posterior major capitis muscle (left)”).
+function muscleKey(name) {
+  return String(name || '')
+    .toLowerCase()
+    .replace(/\\b(left|right|bilateral|muscle)\\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(/\\s+/)
+    .filter(Boolean)
+    .sort()
+    .join(' ')
+}
 function isBodyPartsHeadSkeleton(part) {
   return part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || '')
 }
@@ -38,6 +52,12 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   const bodyParts = base.parts.filter((part) =>
     !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part) || isBodyPartsHeadMuscle(part)
   )
+  // BodyParts3D supplies the skull-registered eye and upper-neck muscles;
+  // expose these in the deep-muscle control instead of leaving them in the
+  // legacy generic “muscular” system.
+  const bodyHeadMuscles = bodyParts.filter(isBodyPartsHeadMuscle)
+  for (const part of bodyHeadMuscles) part.system = 'muscular_deep'
+  const bodyHeadMuscleKeys = new Set(bodyHeadMuscles.map((part) => muscleKey(part.name)))
   const bodyPartIds = new Set(bodyParts.map((part) => part.id))
   const bodyConcepts = base.concepts
     .map((concept) => ({ ...concept, elements: concept.elements.filter((id) => bodyPartIds.has(id)) }))
@@ -52,7 +72,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   const selected = anatria.parts.filter((part) =>
     ANATRIA_SYSTEMS.has(part.system) &&
     !(part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || '')) &&
-    !isAnatriaDeepHeadMuscle(part)
+    !(isAnatriaDeepHeadMuscle(part) && bodyHeadMuscleKeys.has(muscleKey(part.name)))
   )
   const usedOldChunks = [...new Set(selected.map((part) => part.chunk))].sort((a, b) => a - b)
   const chunkMap = new Map(usedOldChunks.map((oldIndex, newIndex) => [oldIndex, newIndex]))
