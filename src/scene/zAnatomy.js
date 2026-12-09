@@ -37,9 +37,13 @@ function muscleLayerOf(organ) {
       /fascia|aponeurosis|tendon|tendinous arch|bursa|retinaculum/i.test(name)) return null
 
   // Prefer the source atlas hierarchy when it explicitly identifies depth.
+  // The source's "superficial gluteal muscles" is a regional group, not a
+  // true depth layer: gluteus medius/minimus belong in the deep layer.
+  // Use that path only as a hint for gluteus maximus and tensor fasciae latae.
   const sourceSuperficial =
     path.includes('superficial muscles of head') ||
-    path.includes('superficial gluteal muscles')
+    (path.includes('superficial gluteal muscles') &&
+      /\b(gluteus maximus|tensor fasciae latae)\b/.test(name))
   const sourceDeep =
     path.includes('deep gluteal muscles') ||
     path.includes('deep muscles') ||
