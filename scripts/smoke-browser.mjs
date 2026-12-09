@@ -39,7 +39,7 @@ try {
   await page.waitForFunction(() => {
     const state = window.__atlas?.getState()
     return state?.ready || state?.status === 'error'
-  }, { timeout: 120000 })
+  }, null, { timeout: 120000 })
 
   let state = await page.evaluate(() => {
     const s = window.__atlas.getState()
