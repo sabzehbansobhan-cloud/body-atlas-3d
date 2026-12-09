@@ -30,19 +30,29 @@ const CARDIAC = /\bheart\b|myocard|cardiac|pericard/i
 function muscleLayerOf(organ) {
   const name = String(organ.name_en || '').toLowerCase()
   const path = (organ.path || []).join(' > ').toLowerCase()
-  // The source also contains thousands of muscle attachment-area patches.
-  // They are not muscle bellies and create pale, torn-looking overlays when
-  // rendered as if they were complete muscles.
-  if (path === 'muscular insertions' || path === 'fascia' || path === 'superficial muscles') return null
 
-  // Use explicit source hierarchy wherever it identifies a superficial group,
-  // then a conservative, curated list for the major superficial muscle layers.
+  // Attachment patches and fascial sheets are not muscle bellies. Keep them
+  // out of the two muscle controls (connective structures are classified below).
+  if (path.includes('muscular insertions') || path === 'fascia' || path === 'superficial muscles' ||
+      /fascia|aponeurosis|tendon|tendinous arch|bursa|retinaculum/i.test(name)) return null
+
+  // Prefer the source atlas hierarchy when it explicitly identifies depth.
   const sourceSuperficial =
     path.includes('superficial muscles of head') ||
     path.includes('superficial gluteal muscles')
+  const sourceDeep =
+    path.includes('deep gluteal muscles') ||
+    path.includes('deep muscles') ||
+    path.includes('deep layer')
+
+  // Named superficial muscles whose source path is only a broad region or
+  // compartment. Everything else defaults to deep so every muscle belly is
+  // assigned exactly once, rather than left in a generic "muscular" system.
   const namedSuperficial =
-    /\b(superficial part|superficial head)\b/.test(name) ||
-    /\b(platysma|sternocleidomastoid|trapezius|latissimus dorsi|deltoid|pectoralis major|serratus anterior|external abdominal oblique|rectus abdominis|biceps brachii|triceps brachii|brachioradialis|sartorius|gracilis|rectus femoris|vastus lateralis|vastus medialis|gastrocnemius|tibialis anterior|fibularis longus|fibularis brevis|gluteus maximus)\b/.test(name)
+    /\\b(superficial part|superficial head)\\b/.test(name) ||
+    /\\b(platysma|sternocleidomastoid|trapezius|latissimus dorsi|deltoid|pectoralis major|serratus anterior|external abdominal oblique|rectus abdominis|biceps brachii|triceps brachii|brachioradialis|sartorius|gracilis|rectus femoris|vastus lateralis|vastus medialis|gastrocnemius|tibialis anterior|fibularis longus|fibularis brevis|gluteus maximus|gluteus medius|gluteus minimus|orbicularis oculi|orbicularis oris|zygomaticus|buccinator|risorius|mentalis|nasalis|procerus|frontalis|occipitalis|depressor anguli oris|depressor labii inferioris|levator anguli oris|levator labii superioris)\\b/.test(name)
+
+  if (sourceDeep) return 'muscular_deep'
   return sourceSuperficial || namedSuperficial ? 'muscular_superficial' : 'muscular_deep'
 }
 
