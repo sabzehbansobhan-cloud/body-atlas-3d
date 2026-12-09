@@ -25,7 +25,7 @@ jobs:
         run: npm run build
       - name: Verify built assets
         run: npm run check
-      - name: Verify Z-Anatomy GLB assets and Meshopt decoding
+      - name: Verify Anatria manifest and all 13 GLB asset mappings
         run: node scripts/check-z-anatomy.mjs
       - name: Install Chromium for browser smoke test
         run: npx playwright install --with-deps chromium
