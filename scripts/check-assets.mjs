@@ -55,24 +55,6 @@ for (const file of [
   )
 }
 
-// Check the Z-Anatomy male reference FBX assets.
-for (const file of [
-  'models/z-anatomy/SkeletalSystem100.fbx',
-  'models/z-anatomy/MuscularSystem100.fbx',
-  'models/z-anatomy/Joints100.fbx',
-  'models/z-anatomy/CardioVascular41.fbx',
-  'models/z-anatomy/LymphoidOrgans100.fbx',
-  'models/z-anatomy/NervousSystem100.fbx',
-  'models/z-anatomy/VisceralSystem100.fbx',
-  'models/z-anatomy/Regions of human body100.fbx',
-  'models/z-anatomy/References100.fbx',
-  'models/z-anatomy/manifest.json',
-  'models/z-anatomy/summary.json',
-]) {
-  if (existsSync(at(file)) && statSync(at(file)).size > 0) good()
-  else fail(`missing or empty ${file}`)
-}
-
 // Check organ models
 const organs = JSON.parse(
   readFileSync('src/organ-models.json', 'utf8')

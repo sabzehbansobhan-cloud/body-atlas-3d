@@ -496,13 +496,3 @@ Full attribution: [`public/ATTRIBUTION.md`](public/ATTRIBUTION.md) and
 <br />
 <sub>Made with care by <a href="https://github.com/ImliStack">ImliStack</a></sub>
 </div>
-
-
-## Reference bodies
-
-- **Male:** Z-Anatomy PC-Version FBX set. The FBX structures are loaded in the browser, normalized to the viewer's meter/Y-up coordinate system, and connected to the existing selection, search, visibility, transparency, X-ray, region, and exploded-view controls. The source FBX files and upstream manifest are in `public/models/z-anatomy/`.
-- **Female:** Human Reference Atlas / HuBMAP female v1.5. Its existing atlas data and loading path are retained separately.
-
-The Z-Anatomy model is distributed under the applicable Creative Commons ShareAlike terms. See [`public/ATTRIBUTION.md`](public/ATTRIBUTION.md) and the upstream model-specific license notes before reusing individual components.
-
-The first male-body load parses the FBX files in the browser, so it may take longer and use more memory than the previously packed atlas. After the structures are prepared, the viewer uses the same packed/batched rendering pipeline as the existing atlas.

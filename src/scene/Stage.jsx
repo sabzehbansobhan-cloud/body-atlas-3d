@@ -11,7 +11,6 @@ import {
 import { fx } from './fx.js'
 import { MOTION, REDUCED } from '../motion.js'
 import OrganDetail from './OrganDetail.jsx'
-import { buildZAnatomyAtlas } from './zAnatomy.js'
 
 // Post effects (ambient occlusion) load only when high quality is on.
 const Effects = lazy(() => import('./Effects.jsx'))
@@ -42,38 +41,41 @@ function Body() {
     bumpScene()
     ;(async () => {
       try {
-        let atlas
-        if (body === 'male') {
-          atlas = await buildZAnatomyAtlas({
-            signal: abort.signal,
-            onProgress: (f) => setProgress(f * 0.72),
-          })
-        } else {
-          const res = await fetch(BODIES[body].atlas, { signal: abort.signal })
-          if (!res.ok) throw new Error(`The ${BODIES[body].label.toLowerCase()} body couldn’t load.`)
-          atlas = await res.json()
-        }
+        const res = await fetch(BODIES[body].atlas, { signal: abort.signal })
+        if (!res.ok) throw new Error(`The ${BODIES[body].label.toLowerCase()} body couldn’t load.`)
+        const atlas = await res.json()
         if (abort.signal.aborted) return
-        // Keep the existing female reference pipeline unchanged.
-        if (body === 'female') {
-          const removedHair = new Set(atlas.parts
-            .filter((part) => /\b(hair|eyebrow|beard|moustache|mustache|whisker)\b/i.test(part.name.trim()))
-            .map((part) => part.id))
-          if (removedHair.size) {
-            atlas.parts = atlas.parts.filter((part) => !removedHair.has(part.id))
-            atlas.concepts = atlas.concepts
-              .map((concept) => ({ ...concept, elements: concept.elements.filter((id) => !removedHair.has(id)) }))
-              .filter((concept) => concept.elements.length > 0)
-          }
-          const removedSkin = new Set(atlas.parts
-            .filter((part) => /^(skin|skin of body)$/i.test(part.name.trim()))
-            .map((part) => part.id))
-          if (removedSkin.size) {
-            atlas.parts = atlas.parts.filter((part) => !removedSkin.has(part.id))
-            atlas.concepts = atlas.concepts
-              .map((concept) => ({ ...concept, elements: concept.elements.filter((id) => !removedSkin.has(id)) }))
-              .filter((concept) => concept.elements.length > 0)
-          }
+        // Hair and outer skin are intentionally excluded from the student atlas.
+        // Filter them before indexing or creating any meshes.
+        const removedHair = new Set(atlas.parts
+          .filter((part) => /\b(hair|eyebrow|beard|moustache|mustache|whisker)\b/i.test(part.name.trim()))
+          .map((part) => part.id))
+        if (removedHair.size) {
+          atlas.parts = atlas.parts.filter((part) => !removedHair.has(part.id))
+          atlas.concepts = atlas.concepts
+            .map((concept) => ({ ...concept, elements: concept.elements.filter((id) => !removedHair.has(id)) }))
+            .filter((concept) => concept.elements.length > 0)
+        }
+        // The outer skin is intentionally not part of the student atlas.
+        // Filter it from both body references before indexing or creating any meshes.
+        const removedSkin = new Set(atlas.parts
+          .filter((part) => /^(skin|skin of body)$/i.test(part.name.trim()))
+          .map((part) => part.id))
+        if (removedSkin.size) {
+          atlas.parts = atlas.parts.filter((part) => !removedSkin.has(part.id))
+          atlas.concepts = atlas.concepts
+            .map((concept) => ({ ...concept, elements: concept.elements.filter((id) => !removedSkin.has(id)) }))
+            .filter((concept) => concept.elements.length > 0)
+        }
+        // School-friendly male reference: remove only external genital structures.
+        if (body === 'male') {
+          const hidden = new Set(atlas.parts.filter((part) =>
+            /^(glans penis|corpus cavernosum of penis|corpus spongiosum of penis|left testis|right testis|testis)$/i.test(part.name.trim())
+          ).map((part) => part.id))
+          atlas.parts = atlas.parts.filter((part) => !hidden.has(part.id))
+          atlas.concepts = atlas.concepts.map((concept) => ({
+            ...concept, elements: concept.elements.filter((id) => !hidden.has(id)),
+          })).filter((concept) => concept.elements.length > 0)
         }
         buildIndex(atlas, body)
         await loadModel(atlas, {
