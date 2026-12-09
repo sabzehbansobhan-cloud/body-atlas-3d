@@ -28,10 +28,10 @@ function isAnatriaDeepHeadMuscle(part) {
 function muscleKey(name) {
   return String(name || '')
     .toLowerCase()
-    .replace(/\\b(left|right|bilateral|muscle)\\b/g, ' ')
+    .replace(/\b(left|right|bilateral|muscle)\b/g, ' ')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
-    .split(/\\s+/)
+    .split(/\s+/)
     .filter(Boolean)
     .sort()
     .join(' ')
