@@ -117,9 +117,16 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
     throw new Error('The Anatria manifest has an unsupported format.')
   }
 
-  const files = [...new Set(manifest.organs.map((organ) => organ.mesh_file))].sort()
+  // The hybrid male atlas only consumes Anatria's skeletal and muscular layers.
+  // Restrict the manifest before building the file list: downloading every GLB
+  // also requests unrelated files (for example articular_male.glb) and can make
+  // the entire atlas fail even though those systems are supplied by BodyParts3D.
+  const sourceOrgans = manifest.organs.filter((organ) =>
+    organ.system === 'skeletal' || organ.system === 'muscular'
+  )
+  const files = [...new Set(sourceOrgans.map((organ) => organ.mesh_file))].sort()
   const organsByFile = new Map()
-  for (const organ of manifest.organs) {
+  for (const organ of sourceOrgans) {
     if (!organsByFile.has(organ.mesh_file)) organsByFile.set(organ.mesh_file, [])
     organsByFile.get(organ.mesh_file).push(organ)
   }
