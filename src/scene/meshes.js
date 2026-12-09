@@ -49,6 +49,11 @@ for (const s of SYSTEMS) {
 
 /** Fetch a packed chunk; static hosts may or may not add Content-Encoding for .gz. */
 async function fetchChunk(chunk, signal) {
+  // Hybrid atlas chunks are packed in memory while their source GLBs are parsed.
+  // Their `bytes` describes this packed renderer buffer, not the original GLB.
+  // Return that buffer directly instead of fetching the original GLB URL again.
+  if (chunk.buffer instanceof ArrayBuffer) return chunk.buffer
+
   const useGzip = !!chunk.gzip && typeof DecompressionStream !== 'undefined'
   const path = useGzip ? chunk.gzip : chunk.url
   // Atlas chunks normally live under this app's public/models directory, but
