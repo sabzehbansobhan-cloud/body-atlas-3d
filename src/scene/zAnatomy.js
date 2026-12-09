@@ -17,7 +17,11 @@ loader.setDRACOLoader(draco)
 const CONNECTIVE = /ligament|tendon|tendinous|bursa|cartilage|meniscus|articular|joint capsule|intervertebral disc|labrum|retinaculum|aponeurosis|interosseous membrane/i
 // Broad fascial sheets are not the same selectable layer as discrete tendons,
 // ligaments and cartilage; including them creates a misleading body-wide veil.
-const FASCIA = /fascia/i
+// Exclude broad superficial fascia sheets that look like a body-wide shell,
+// plus the epicranial aponeurosis until a scalp/skin surface is available.
+// Do not match muscle names such as tensor fasciae latae.
+const FASCIA = /^(?:dorsal fascia of hand|superficial layer of temporal fascia|deep fascia of .+|thoracolumbar fascia|fascia lata)$/i
+const MISLEADING_SURFACE_SHEETS = /^(?:epicranial aponeurosis)(?: \\(left|right\\))?$/i
 const SENSORY = /eye|eyeball|retina|optic|cornea|sclera|iris|lens|pupil|olfactory|nose|\bear\b|cochlea|vestibul|lacrimal|auricle|concha|antihelix|antitragus|helix/i
 const BRAIN = /brain|cerebr|encephal|midbrain|cerebell|pons|medulla oblongata|thalamus|hypothalamus|telencephalon|diencephalon/i
 const VENOUS = /vein|venous|vena\b|venae|venule/i
@@ -120,12 +124,13 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
     throw new Error('The Anatria manifest has an unsupported format.')
   }
 
-  // The hybrid male atlas only consumes Anatria's skeletal and muscular layers.
-  // Restrict the manifest before building the file list: downloading every GLB
-  // also requests unrelated files (for example articular_male.glb) and can make
-  // the entire atlas fail even though those systems are supplied by BodyParts3D.
+  // The hybrid male atlas consumes Anatria skeletal, muscular and articular
+  // structures. Articular is required for ligaments and joint structures.
+  // Restrict the manifest before building the file list so unrelated GLBs
+  // are not downloaded.
   const sourceOrgans = manifest.organs.filter((organ) =>
-    (organ.system === 'skeletal' || organ.system === 'muscular') && !FASCIA.test(organ.name_en || '')
+    (organ.system === 'skeletal' || organ.system === 'muscular' || organ.system === 'articular') &&
+    !FASCIA.test(organ.name_en || '') && !MISLEADING_SURFACE_SHEETS.test(organ.name_en || '')
   )
   const files = [...new Set(sourceOrgans.map((organ) => organ.mesh_file))].sort()
   const organsByFile = new Map()
