@@ -54,7 +54,7 @@ function muscleLayerOf(organ) {
   // assigned exactly once, rather than left in a generic "muscular" system.
   const namedSuperficial =
     /\b(superficial part|superficial head)\b/.test(name) ||
-    /\b(platysma|sternocleidomastoid|trapezius|latissimus dorsi|deltoid|pectoralis major|serratus anterior|external abdominal oblique|rectus abdominis|biceps brachii|triceps brachii|brachioradialis|sartorius|gracilis|rectus femoris|vastus lateralis|vastus medialis|gastrocnemius|tibialis anterior|fibularis longus|fibularis brevis|gluteus maximus|gluteus medius|gluteus minimus|orbicularis oculi|orbicularis oris|zygomaticus|buccinator|risorius|mentalis|nasalis|procerus|frontalis|occipitalis|depressor anguli oris|depressor labii inferioris|levator anguli oris|levator labii superioris)\b/.test(name)
+    /\b(platysma|sternocleidomastoid|trapezius|latissimus dorsi|deltoid|pectoralis major|serratus anterior|external abdominal oblique|rectus abdominis|biceps brachii|triceps brachii|brachioradialis|sartorius|gracilis|rectus femoris|vastus lateralis|vastus medialis|gastrocnemius|tibialis anterior|fibularis longus|fibularis brevis|gluteus maximus|orbicularis oculi|orbicularis oris|zygomaticus|buccinator|risorius|mentalis|nasalis|procerus|frontalis|occipitalis|depressor anguli oris|depressor labii inferioris|levator anguli oris|levator labii superioris)\b/.test(name)
 
   if (sourceDeep) return 'muscular_deep'
   return sourceSuperficial || namedSuperficial ? 'muscular_superficial' : 'muscular_deep'
