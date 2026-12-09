@@ -36,10 +36,25 @@ jobs:
       - name: Verify assets and models
         run: npm run check
 
-      - name: Publish isolated preview branch
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Check out the existing GitHub Pages site
+        uses: actions/checkout@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./dist
-          publish_branch: gh-pages-z-anatomy-preview
-          force_orphan: true
+          ref: gh-pages
+          path: site
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Add isolated Z-Anatomy preview
+        run: |
+          mkdir -p site/z-anatomy-preview
+          cp -a dist/. site/z-anatomy-preview/
+          touch site/.nojekyll
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add z-anatomy-preview .nojekyll
+          if git diff --cached --quiet; then
+            echo "Preview is already up to date"
+          else
+            git commit -m "Deploy Z-Anatomy preview"
+            git push origin gh-pages
+          fi
