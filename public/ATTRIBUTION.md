@@ -32,15 +32,19 @@ This is a reference assembly with whole-body surface and selected organs, includ
 
 **Muscles, vessels, nerves and glands.** 1,422 further BodyParts3D 4.0 structures (muscles, arteries, veins, peripheral nerves, connective tissue, endocrine glands, the esophagus, stomach, tongue, salivary glands and nasal/pharyngeal parts) are carried onto the female body by the bones around them: every vertex follows a distance-weighted blend of its nearest bones' male → female fits. Structures the female set already has (heart and coronary vessels, kidneys and renal vessels, brain, spinal cord, eyes) and male-only structures are left out. Same script, `female-11` to `female-15.bin.gz`; again approximations, not female scan data. It is not a complete model of every human structure or a single-person scan. Eight placenta/umbilical structures are classified under Pregnancy reference and hidden by default.
 
-## Z-Anatomy male reference body
+## Anatria 3D male reference body
 
-The male reference body uses the Z-Anatomy-derived GLB atlas distributed by the Astronaut Health Intelligence project. The files are split by anatomical system and compressed with Meshopt:
+The male reference model now uses the ready-to-load GLB atlas distributed by **Anatria 3D**. The male meshes are derived from Z-Anatomy and BodyParts3D and are distributed under **Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)**.
 
-- Original model: Z-Anatomy — the libre 3D atlas of anatomy. https://www.z-anatomy.com/
-- Original model repository: https://github.com/Z-Anatomy/Models-of-human-anatomy
-- Adapted GLB distribution and manifest: https://github.com/lucaspalharesbarbosa/astronaut-health-intelligence-platform/tree/master/frontend/web/public/anatomy
-- GLB atlas source commit used by this application: `53b679287cc618724a175063cb7e8ed0c9587f4d`.
-- The GLB distribution attributes Z-Anatomy and BodyParts3D / DBCLS and is distributed under CC BY-SA 4.0. See its manifest and LICENSE.md for the complete notices and exclusions.
-- CC BY-SA 4.0 terms: https://creativecommons.org/licenses/by-sa/4.0/
+- Anatria 3D source repository: https://github.com/Nurkan1/Anatria-3D
+- Original model project: Z-Anatomy — https://github.com/Z-Anatomy/Models-of-human-anatomy
+- Upstream model data: BodyParts3D / DBCLS.
+- Exact Anatria source commit used by this application: `7830e3eb02851a94fb310ed523e3966cb2aab833`.
+- Anatria's model notices and attribution chain: https://github.com/Nurkan1/Anatria-3D/blob/main/NOTICE
+- License: https://creativecommons.org/licenses/by-sa/4.0/
 
-The viewer downloads the manifest and nine system GLBs from the pinned upstream commit, maps their named structures into the existing selectable atlas layers, and packs the geometry at runtime for the existing batched renderer. The upstream GLB atlas excludes some source structures for licensing, clarity and draw-call reasons; it is not a complete export of every Z-Anatomy object. In particular, the upstream manifest documents excluded inner-ear, kidney-source and reproductive structures. The source GLB data and adaptations remain subject to the applicable ShareAlike terms.
+This application loads the 13 male GLB files and the corresponding manifest from the pinned Anatria commit. The manifest contains 3,478 named structures. Geometry is converted at runtime into the existing atlas renderer's packed buffers and curated into the application's selectable/color-coded layers. The Anatria source groups are preserved through the mapping, including regional anatomy, connective structures and male reproductive anatomy.
+
+The female reference body remains a separate Human Reference Atlas source under CC BY 4.0. The two reference bodies are not merged into one mesh or manifest; their different source datasets and license terms remain separate.
+
+Anatria's male model is an educational reference, not a clinical tool. The number of named structures in the manifest does not by itself guarantee that every anatomical feature is complete or suitable for clinical use.
