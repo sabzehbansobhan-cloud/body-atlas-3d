@@ -15,7 +15,8 @@ draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/li
 loader.setDRACOLoader(draco)
 
 const CONNECTIVE = /ligament|tendon|tendinous|fascia|bursa|cartilage|meniscus|articular|joint capsule|intervertebral disc|labrum|retinaculum|aponeurosis|interosseous membrane/i
-const SENSORY = /eye|eyeball|retina|optic|olfactory|nose|ear|cochlea|vestibul|lacrimal|auricle|concha|antihelix|antitragus|helix/i
+const SENSORY = /eye|eyeball|retina|optic|cornea|sclera|iris|lens|pupil|olfactory|nose|\\bear\\b|cochlea|vestibul|lacrimal|auricle|concha|antihelix|antitragus|helix/i
+const BRAIN = /brain|cerebr|encephal|midbrain|cerebell|pons|medulla oblongata|thalamus|hypothalamus|telencephalon|diencephalon/i
 const VENOUS = /vein|venous|vena\b|venae|venule/i
 const CARDIAC = /\bheart\b|myocard|cardiac|pericard/i
 
@@ -186,6 +187,7 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
 
         const names = conceptNames(organ)
         const full = partName(organ).toLowerCase()
+        if (BRAIN.test(full)) names.add('brain')
         if (/vertebra|atlas \(c1\)|axis \(c2\)|sacrum|coccyx|intervertebral disc/i.test(full)) {
           names.add('spine')
           names.add('vertebral column')
