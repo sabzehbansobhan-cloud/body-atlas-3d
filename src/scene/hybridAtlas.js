@@ -7,7 +7,14 @@ import { buildZAnatomyAtlas } from './zAnatomy.js'
 // - BodyParts3D 4.0 supplies the remaining male anatomy, including organs,
 //   vessels, nerves and other systems.
 // Both datasets use the same BodyParts3D-derived male reference coordinate frame.
-const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'connective'])
+const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular'])
+// Keep the head and upper-cervical skeletal meshes from BodyParts3D so they
+// remain registered to its brain and cranial contents. The Anatria head bones
+// are intentionally omitted from the hybrid replacement layer.
+const HEAD_SKELETAL = /bone|tooth|gingiva|atlas|axis|vertebra|intervertebral disc/i
+function isBodyPartsHeadSkeleton(part) {
+  return part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || '')
+}
 
 export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   const response = await fetch(BODIES.male.atlas, { signal })
@@ -18,7 +25,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   }
 
   onProgress(0.08)
-  const bodyParts = base.parts.filter((part) => !ANATRIA_SYSTEMS.has(part.system))
+  const bodyParts = base.parts.filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part))
   const bodyPartIds = new Set(bodyParts.map((part) => part.id))
   const bodyConcepts = base.concepts
     .map((concept) => ({ ...concept, elements: concept.elements.filter((id) => bodyPartIds.has(id)) }))
@@ -30,7 +37,10 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     onProgress: (fraction) => onProgress(0.16 + fraction * 0.84),
   })
 
-  const selected = anatria.parts.filter((part) => ANATRIA_SYSTEMS.has(part.system))
+  const selected = anatria.parts.filter((part) =>
+    ANATRIA_SYSTEMS.has(part.system) &&
+    !(part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || ''))
+  )
   const usedOldChunks = [...new Set(selected.map((part) => part.chunk))].sort((a, b) => a - b)
   const chunkMap = new Map(usedOldChunks.map((oldIndex, newIndex) => [oldIndex, newIndex]))
   const anatriaChunks = usedOldChunks.map((oldIndex) => anatria.chunks[oldIndex])
