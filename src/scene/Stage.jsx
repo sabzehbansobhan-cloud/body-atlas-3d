@@ -11,6 +11,7 @@ import {
 import { fx } from './fx.js'
 import { MOTION, REDUCED } from '../motion.js'
 import OrganDetail from './OrganDetail.jsx'
+import { buildHybridAtlas } from './hybridAtlas.js'
 
 // Post effects (ambient occlusion) load only when high quality is on.
 const Effects = lazy(() => import('./Effects.jsx'))
@@ -41,9 +42,17 @@ function Body() {
     bumpScene()
     ;(async () => {
       try {
-        const res = await fetch(BODIES[body].atlas, { signal: abort.signal })
-        if (!res.ok) throw new Error(`The ${BODIES[body].label.toLowerCase()} body couldn’t load.`)
-        const atlas = await res.json()
+        let atlas
+        if (body === 'male') {
+          atlas = await buildHybridAtlas({
+            signal: abort.signal,
+            onProgress: (fraction) => setProgress(fraction * 0.72),
+          })
+        } else {
+          const res = await fetch(BODIES[body].atlas, { signal: abort.signal })
+          if (!res.ok) throw new Error(`The ${BODIES[body].label.toLowerCase()} body couldn’t load.`)
+          atlas = await res.json()
+        }
         if (abort.signal.aborted) return
         // Hair and outer skin are intentionally excluded from the student atlas.
         // Filter them before indexing or creating any meshes.
