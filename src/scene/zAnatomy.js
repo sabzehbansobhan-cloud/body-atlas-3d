@@ -67,12 +67,12 @@ function packGeometry(geometry, id, name, system, chunkIndex, serial) {
   const position = g.attributes.position
   const normal = g.attributes.normal
   const index = g.index
-  if (!position || position.count < 3 || !index || index.count < 3) {
+  if (!position || position.count < 3 || (index && index.count < 3)) {
     g.dispose()
     return null
   }
   const vertexCount = position.count
-  const indexCount = index.count
+  const indexCount = index ? index.count : position.count
   const bytes = vertexCount * 3 * 4 + vertexCount * 3 * 2 + indexCount * 4 + 16
   const buffer = new ArrayBuffer(bytes)
   let offset = 0
@@ -97,7 +97,7 @@ function packGeometry(geometry, id, name, system, chunkIndex, serial) {
   offset = Math.ceil(offset / 4) * 4
   const indices = offset
   const ix = new Uint32Array(buffer, indices, indexCount)
-  for (let i = 0; i < indexCount; i++) ix[i] = index.getX(i)
+  for (let i = 0; i < indexCount; i++) ix[i] = index ? index.getX(i) : i
   g.computeBoundingBox()
   const bounds = [g.boundingBox.min.toArray(), g.boundingBox.max.toArray()]
   g.dispose()
@@ -167,6 +167,12 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       const full = partName(structure).toLowerCase()
       const base = full.replace(/^(left|right|bilateral)\s+/i, '').replace(/\s+(left|right)$/i, '')
       const names = new Set([full, base])
+      // The source splits the vertebral column into cervical, thoracic and lumbar groups;
+      // expose them together under the existing spine / vertebral-column concepts too.
+      if (/vertebra|sacrum|coccyx/i.test(full)) {
+        names.add('spine')
+        names.add('vertebral column')
+      }
       for (const term of conceptTerms) {
         const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         if (new RegExp(`(?:^|\\b)${escaped}(?:$|\\b)`, 'i').test(full)) names.add(term)
@@ -179,7 +185,6 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
     })
     gltf.scene.clear()
     if (!chunkParts.length) throw new Error(`No recognized anatomical structures were found in ${file.file}.`)
-    const totalBytes = chunkParts.reduce((sum, p) => sum + p.vertexCount * 3 * 10 + p.indexCount * 4 + 16, 0)
     // Rebuild the per-mesh buffers into one contiguous chunk; offsets remain explicit in parts.
     let size = 0
     const prepared = chunkParts.map((p) => {
