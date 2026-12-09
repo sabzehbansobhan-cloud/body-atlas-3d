@@ -27,6 +27,25 @@ const BRAIN = /brain|cerebr|encephal|midbrain|cerebell|pons|medulla oblongata|th
 const VENOUS = /vein|venous|vena\b|venae|venule/i
 const CARDIAC = /\bheart\b|myocard|cardiac|pericard/i
 
+function muscleLayerOf(organ) {
+  const name = String(organ.name_en || '').toLowerCase()
+  const path = (organ.path || []).join(' > ').toLowerCase()
+  // The source also contains thousands of muscle attachment-area patches.
+  // They are not muscle bellies and create pale, torn-looking overlays when
+  // rendered as if they were complete muscles.
+  if (path === 'muscular insertions' || path === 'fascia' || path === 'superficial muscles') return null
+
+  // Use explicit source hierarchy wherever it identifies a superficial group,
+  // then a conservative, curated list for the major superficial muscle layers.
+  const sourceSuperficial =
+    path.includes('superficial muscles of head') ||
+    path.includes('superficial gluteal muscles')
+  const namedSuperficial =
+    /\b(superficial part|superficial head)\b/.test(name) ||
+    /\b(platysma|sternocleidomastoid|trapezius|latissimus dorsi|deltoid|pectoralis major|serratus anterior|external abdominal oblique|rectus abdominis|biceps brachii|triceps brachii|brachioradialis|sartorius|gracilis|rectus femoris|vastus lateralis|vastus medialis|gastrocnemius|tibialis anterior|fibularis longus|fibularis brevis|gluteus maximus)\b/.test(name)
+  return sourceSuperficial || namedSuperficial ? 'muscular_superficial' : 'muscular_deep'
+}
+
 function systemOf(organ) {
   const name = String(organ.name_en || '').toLowerCase()
   // Connective structures are curated into their own selectable/color layer,
@@ -34,7 +53,7 @@ function systemOf(organ) {
   if (CONNECTIVE.test(name)) return 'connective'
   switch (organ.system) {
     case 'skeletal': return 'skeletal'
-    case 'muscular': return 'muscular'
+    case 'muscular': return muscleLayerOf(organ)
     case 'cardiovascular':
       if (VENOUS.test(name)) return 'venous'
       if (CARDIAC.test(name)) return 'cardiac'
@@ -130,7 +149,8 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
   // are not downloaded.
   const sourceOrgans = manifest.organs.filter((organ) =>
     (organ.system === 'skeletal' || organ.system === 'muscular' || organ.system === 'articular') &&
-    !FASCIA.test(organ.name_en || '') && !MISLEADING_SURFACE_SHEETS.test(organ.name_en || '')
+    !FASCIA.test(organ.name_en || '') && !MISLEADING_SURFACE_SHEETS.test(organ.name_en || '') &&
+    !(organ.path || []).some((part) => part === 'Muscular insertions' || part === 'Fascia' || part === 'Superficial muscles')
   )
   const files = [...new Set(sourceOrgans.map((organ) => organ.mesh_file))].sort()
   const organsByFile = new Map()
