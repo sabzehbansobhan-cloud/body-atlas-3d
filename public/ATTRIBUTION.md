@@ -34,15 +34,13 @@ This is a reference assembly with whole-body surface and selected organs, includ
 
 ## Z-Anatomy male reference body
 
-The male reference body now uses the Z-Anatomy PC-Version FBX model set, created by the Z-Anatomy project and derived in part from BodyParts3D:
+The male reference body uses the Z-Anatomy-derived GLB atlas distributed by the Astronaut Health Intelligence project. The files are split by anatomical system and compressed with Meshopt:
 
-- Z-Anatomy — the libre 3D atlas of anatomy. Model/design attribution: Gauthier Kervyn and Z-Anatomy contributors. CC BY-SA 4.0 International.
-- Original BodyParts3D source: © The Database Center for Life Science (DBCLS), CC BY-SA 2.1 Japan.
-- PC-Version FBX source repository: https://github.com/LluisV/Z-Anatomy/tree/PC-Version/Resources/Models/FBX
-- Z-Anatomy project and license: https://github.com/LluisV/Z-Anatomy/blob/PC-Version/README.md
-- Model-specific upstream license notes: https://github.com/LluisV/Z-Anatomy/blob/PC-Version/Resources/Models/License.txt
+- Original model: Z-Anatomy — the libre 3D atlas of anatomy. https://www.z-anatomy.com/
+- Original model repository: https://github.com/Z-Anatomy/Models-of-human-anatomy
+- Adapted GLB distribution and manifest: https://github.com/lucaspalharesbarbosa/astronaut-health-intelligence-platform/tree/master/frontend/web/public/anatomy
+- GLB atlas source commit used by this application: `53b679287cc618724a175063cb7e8ed0c9587f4d`.
+- The GLB distribution attributes Z-Anatomy and BodyParts3D / DBCLS and is distributed under CC BY-SA 4.0. See its manifest and LICENSE.md for the complete notices and exclusions.
 - CC BY-SA 4.0 terms: https://creativecommons.org/licenses/by-sa/4.0/
 
-The FBX meshes are imported into the viewer, transformed into the viewer's meter/Y-up coordinate system, grouped into the existing interactive system layers, and packed at runtime. These are technical and presentation adaptations; the Z-Anatomy-derived model data and adaptations remain available under the applicable ShareAlike terms. The upstream model license also identifies additional third-party contributions with their own attribution and license terms; consult the upstream model-specific license before reusing those individual components separately.
-
-The supplied FBX files are retained under `public/models/z-anatomy/`. The `regions` and `references` files are included as source assets but are not currently rendered as body layers. A small set of external reproductive meshes is excluded from the student-facing male view, consistent with the prior atlas presentation.
+The viewer downloads the manifest and nine system GLBs from the pinned upstream commit, maps their named structures into the existing selectable atlas layers, and packs the geometry at runtime for the existing batched renderer. The upstream GLB atlas excludes some source structures for licensing, clarity and draw-call reasons; it is not a complete export of every Z-Anatomy object. In particular, the upstream manifest documents excluded inner-ear, kidney-source and reproductive structures. The source GLB data and adaptations remain subject to the applicable ShareAlike terms.
