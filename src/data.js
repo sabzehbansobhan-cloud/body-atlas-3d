@@ -1,6 +1,6 @@
 // Display systems, featured structures and copy for the atlas.
-// Geometry + names come from BodyParts3D 4.0 and the HuBMAP female reference set (both CC BY 4.0),
-// see public/ATTRIBUTION.md. Per-body copy lives in bodies.js.
+// Male geometry is hybrid Anatria / Z-Anatomy + BodyParts3D; female geometry uses HuBMAP
+// with BodyParts3D-derived fitted structures. See public/ATTRIBUTION.md for source licenses.
 
 export const SYSTEMS = [
   { id: 'skeletal', name: 'Skeleton', latin: 'Systema skeletale', color: '#e4dcc0', icon: 'bone',
