@@ -159,6 +159,7 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       if (!geometry.attributes.normal) geometry.computeVertexNormals()
       const packed = packGeometry(geometry, structure.id, partName(structure), system, chunkIndex, serial++)
       if (!packed) return
+      packed.part._buffer = packed.buffer
       chunkParts.push(packed.part)
       parts.push(packed.part)
       triangles += packed.part.indexCount / 3
@@ -199,6 +200,7 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       p.positions = item.positions
       p.normals = item.normals
       p.indices = item.indices
+      delete p._buffer
     }
     chunks.push({ buffer: packedBuffer, bytes: packedBuffer.byteLength, url: file.file })
     onProgress((fileIndex + 1) / manifest.systems.length)
