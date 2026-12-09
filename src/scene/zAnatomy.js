@@ -238,7 +238,9 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       part.indices = item.indices
       delete part._buffer
     }
-    chunks.push({ buffer: packedBuffer, bytes: packedBuffer.byteLength, url: file })
+    // This GLB is hosted by Anatria, not by this app's public/models folder.
+    // Keep its absolute source URL so fetchChunk does not resolve it locally.
+    chunks.push({ buffer: packedBuffer, bytes: packedBuffer.byteLength, url: BASE + file })
     onProgress((fileIndex + 1) / files.length)
   }
 
