@@ -27,3 +27,7 @@ jobs:
         run: npm run check
       - name: Verify Z-Anatomy GLB assets and Meshopt decoding
         run: node scripts/check-z-anatomy.mjs
+      - name: Install Chromium for browser smoke test
+        run: npx playwright install --with-deps chromium
+      - name: Test WebGL model loading and body switching
+        run: node scripts/smoke-browser.mjs
