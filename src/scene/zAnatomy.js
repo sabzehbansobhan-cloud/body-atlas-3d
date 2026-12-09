@@ -14,7 +14,10 @@ const draco = new DRACOLoader()
 draco.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/libs/draco/')
 loader.setDRACOLoader(draco)
 
-const CONNECTIVE = /ligament|tendon|tendinous|fascia|bursa|cartilage|meniscus|articular|joint capsule|intervertebral disc|labrum|retinaculum|aponeurosis|interosseous membrane/i
+const CONNECTIVE = /ligament|tendon|tendinous|bursa|cartilage|meniscus|articular|joint capsule|intervertebral disc|labrum|retinaculum|aponeurosis|interosseous membrane/i
+// Broad fascial sheets are not the same selectable layer as discrete tendons,
+// ligaments and cartilage; including them creates a misleading body-wide veil.
+const FASCIA = /fascia/i
 const SENSORY = /eye|eyeball|retina|optic|cornea|sclera|iris|lens|pupil|olfactory|nose|\bear\b|cochlea|vestibul|lacrimal|auricle|concha|antihelix|antitragus|helix/i
 const BRAIN = /brain|cerebr|encephal|midbrain|cerebell|pons|medulla oblongata|thalamus|hypothalamus|telencephalon|diencephalon/i
 const VENOUS = /vein|venous|vena\b|venae|venule/i
@@ -122,7 +125,7 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
   // also requests unrelated files (for example articular_male.glb) and can make
   // the entire atlas fail even though those systems are supplied by BodyParts3D.
   const sourceOrgans = manifest.organs.filter((organ) =>
-    organ.system === 'skeletal' || organ.system === 'muscular'
+    (organ.system === 'skeletal' || organ.system === 'muscular') && !FASCIA.test(organ.name_en || '')
   )
   const files = [...new Set(sourceOrgans.map((organ) => organ.mesh_file))].sort()
   const organsByFile = new Map()
