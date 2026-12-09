@@ -25,3 +25,5 @@ jobs:
         run: npm run build
       - name: Verify built assets
         run: npm run check
+      - name: Verify Z-Anatomy GLB assets and Meshopt decoding
+        run: node scripts/check-z-anatomy.mjs
