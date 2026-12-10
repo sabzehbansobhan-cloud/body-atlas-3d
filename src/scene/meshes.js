@@ -105,7 +105,6 @@ function buildPart(buffer, p, bodyId, mirrorSource = null) {
     const source = mirrorSource.part
     const sourceBuffer = mirrorSource.buffer
     const positions = new Float32Array(sourceBuffer, source.positions, source.vertexCount * 3).slice()
-    const normals = new Int16Array(sourceBuffer, source.normals, source.vertexCount * 3).slice()
     const indices = new Uint32Array(sourceBuffer, source.indices, source.indexCount).slice()
     for (let i = 0; i < positions.length; i += 3) positions[i] = -positions[i]
     for (let i = 0; i + 2 < indices.length; i += 3) {
@@ -114,7 +113,6 @@ function buildPart(buffer, p, bodyId, mirrorSource = null) {
       indices[i + 2] = t
     }
     g.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-    g.setAttribute('normal', new THREE.BufferAttribute(normals, 3))
     g.setIndex(new THREE.BufferAttribute(indices, 1))
     g.computeVertexNormals()
     const [min, max] = source.bounds
