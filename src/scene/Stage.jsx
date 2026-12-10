@@ -65,11 +65,11 @@ function Body() {
             .map((concept) => ({ ...concept, elements: concept.elements.filter((id) => !removedHair.has(id)) }))
             .filter((concept) => concept.elements.length > 0)
         }
-        // The outer skin is intentionally not part of the student atlas.
-        // Filter it from both body references before indexing or creating any meshes.
-        const removedSkin = new Set(atlas.parts
+        // Keep the female reference's existing no-outer-skin policy.
+        // The male hybrid atlas now includes a separate, translucent Skin layer.
+        const removedSkin = new Set(body === 'female' ? atlas.parts
           .filter((part) => /^(skin|skin of body)$/i.test(part.name.trim()))
-          .map((part) => part.id))
+          .map((part) => part.id) : [])
         if (removedSkin.size) {
           atlas.parts = atlas.parts.filter((part) => !removedSkin.has(part.id))
           atlas.concepts = atlas.concepts

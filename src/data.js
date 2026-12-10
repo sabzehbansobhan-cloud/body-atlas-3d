@@ -35,6 +35,8 @@ export const SYSTEMS = [
     blurb: 'ساختارهای دستگاه تولیدمثل مردانه در این مدل، در تولید و انتقال سلول‌های جنسی و ترشح هورمون‌های جنسی نقش دارند.' },
   { id: 'connective', name: 'Connective tissue', latin: 'Textus connectivus', color: '#aac3b9', icon: 'link',
     blurb: 'غضروف‌ها، رباط‌ها و پرده‌هایی که ساختارهای بدن را به هم پیوند می‌دهند، ضربه‌ها را جذب می‌کنند و آن‌ها را از هم جدا می‌سازند.' },
+  { id: 'skin', name: 'Skin', latin: 'Integumentum', color: '#d8b49b', icon: 'body',
+    blurb: 'پوست، پوشش بیرونی بدن است و از بافت‌های زیرین محافظت می‌کند. در این مدل به‌صورت لایه‌ای نیمه‌شفاف نمایش داده می‌شود تا ساختارهای داخلی همچنان دیده شوند.' },
   // Female body only: mammary anatomy is independently switchable; the outer skin mesh is removed.
   { id: 'integumentary', name: 'Mammary structures', latin: 'Glandulae mammariae', color: '#bc9c7e', icon: 'gland',
     blurb: 'ساختارهای غدهٔ پستانی، مجاری شیری، هاله و نوک پستان؛ این لایه جداگانه کنترل می‌شود و به‌طور پیش‌فرض پنهان است.' },
@@ -48,7 +50,7 @@ export const SYSTEM_BY_ID = Object.fromEntries(SYSTEMS.map((s) => [s.id, s]))
 // Muscles hide the organs, so they start switched off.
 export const DEFAULT_VISIBLE = [
   'skeletal', 'cardiac', 'arterial', 'venous', 'nervous', 'respiratory', 'digestive',
-  'urinary', 'sensory', 'endocrine', 'lymphatic', 'reproductive', 'connective',
+  'urinary', 'sensory', 'endocrine', 'lymphatic', 'reproductive', 'connective', 'skin',
 ]
 
 export const FEATURED = [

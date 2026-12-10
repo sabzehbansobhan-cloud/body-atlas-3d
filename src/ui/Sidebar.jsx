@@ -150,7 +150,7 @@ export default function Sidebar() {
                       <Icon name={on ? 'eye' : 'eyeOff'} size={17} />
                     </button>
                   </div>
-                  {opacityOpen && on && <OpacityRow system={s} value={layerOpacity[s.id] ?? 1} />}
+                  {opacityOpen && on && <OpacityRow system={s} value={layerOpacity[s.id] ?? (s.id === 'skin' ? 0.22 : 1)} />}
                 </div>
               )
             })}
