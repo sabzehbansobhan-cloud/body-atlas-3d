@@ -88,26 +88,23 @@ function createBatches(atlas) {
  // Ease only the outer surface outward by a few millimetres; keep the natural temporal
  // concavity and leave every other structure, including the female atlas, untouched.
 function softenMaleTemporalIndentation(buffer, p) {
-  if (p.id !== 'FJ3281' && p.id !== 'FJ3386') return false
+  // The left temporal bone is the one with the over-deep lateral hollow.
+  // Leave the naturally contoured right temporal bone completely unchanged.
+  if (p.id !== 'FJ3281') return false
   const positions = new Float32Array(buffer, p.positions, p.vertexCount * 3)
-  const side = p.id === 'FJ3281' ? 1 : -1
-  const cy = 1.612
-  const cz = -0.005
-  const ry = 0.025
-  const rz = 0.032
   const maxPush = 0.0035 // 3.5 mm: subtle contour correction, not a flattening
   for (let i = 0; i < p.vertexCount; i++) {
     const k = i * 3
     const x = positions[k], y = positions[k + 1], z = positions[k + 2]
-    const lateral = side * x
+    const lateral = x // Left temporal bone is on +X in this reference frame.
     if (lateral < 0.045) continue
-    const dy = (y - cy) / ry
-    const dz = (z - cz) / rz
+    const dy = (y - 1.612) / 0.025
+    const dz = (z + 0.005) / 0.032
     const d2 = dy * dy + dz * dz
     if (d2 >= 1) continue
     const edge = Math.min(1, Math.max(0, (lateral - 0.045) / 0.012))
     const smooth = (1 - d2) * (1 - d2)
-    positions[k] += side * maxPush * edge * smooth
+    positions[k] += maxPush * edge * smooth
   }
   return true
 }
