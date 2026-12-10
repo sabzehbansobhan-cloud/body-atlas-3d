@@ -95,33 +95,11 @@ function createBatches(atlas) {
   }
 }
 
-// The left temporal bone is rebuilt from the clean right temporal bone.
-// The atlas uses +X for anatomical left, so reflection across X=0 gives an
-// exact counterpart and removes the malformed open cavity without flattening it.
-function buildPart(buffer, p, bodyId, mirrorSource = null) {
-  const mirroredTemporal = bodyId === 'male' && p.id === 'FJ3281' && mirrorSource
+function buildPart(buffer, p, bodyId) {
   const g = new THREE.BufferGeometry()
-  if (mirroredTemporal) {
-    const source = mirrorSource.part
-    const sourceBuffer = mirrorSource.buffer
-    const positions = new Float32Array(sourceBuffer, source.positions, source.vertexCount * 3).slice()
-    const indices = new Uint32Array(sourceBuffer, source.indices, source.indexCount).slice()
-    for (let i = 0; i < positions.length; i += 3) positions[i] = -positions[i]
-    for (let i = 0; i + 2 < indices.length; i += 3) {
-      const t = indices[i + 1]
-      indices[i + 1] = indices[i + 2]
-      indices[i + 2] = t
-    }
-    g.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-    g.setIndex(new THREE.BufferAttribute(indices, 1))
-    g.computeVertexNormals()
-    const [min, max] = source.bounds
-    p.bounds = [[-max[0], min[1], min[2]], [-min[0], max[1], max[2]]]
-  } else {
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buffer, p.positions, p.vertexCount * 3), 3))
-    g.setAttribute('normal', new THREE.BufferAttribute(new Int16Array(buffer, p.normals, p.vertexCount * 3), 3, true))
-    g.setIndex(new THREE.BufferAttribute(new Uint32Array(buffer, p.indices, p.indexCount), 1))
-  }
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buffer, p.positions, p.vertexCount * 3), 3))
+  g.setAttribute('normal', new THREE.BufferAttribute(new Int16Array(buffer, p.normals, p.vertexCount * 3), 3, true))
+  g.setIndex(new THREE.BufferAttribute(new Uint32Array(buffer, p.indices, p.indexCount), 1))
   g.computeBoundingSphere()
   const m = new THREE.Mesh(g, glow[p.system])
   m.userData.partId = p.id
@@ -158,30 +136,17 @@ export async function loadModel(atlas, { onChunk, signal, bodyId }) {
   const byChunk = atlas.chunks.map(() => [])
   for (const p of atlas.parts) byChunk[p.chunk].push(p)
 
-  // Preload the right temporal-bone chunk once so the malformed left mesh can
-  // be replaced with a reflected copy of the right-side reference geometry.
-  let temporalMirrorSource = null
-  const leftTemporal = bodyId === 'male' && atlas.parts.find((p) => p.id === 'FJ3281')
-  const rightTemporal = bodyId === 'male' && atlas.parts.find((p) => p.id === 'FJ3386')
-  const preloaded = new Map()
-  if (leftTemporal && rightTemporal) {
-    const buffer = await fetchChunk(atlas.chunks[rightTemporal.chunk], signal)
-    if (signal.aborted) return
-    temporalMirrorSource = { buffer, part: rightTemporal }
-    preloaded.set(rightTemporal.chunk, buffer)
-  }
 
   let next = 0
   let done = 0
   const worker = async () => {
     while (next < atlas.chunks.length) {
       const ci = next++
-      const buffer = preloaded.get(ci) || await fetchChunk(atlas.chunks[ci], signal)
+      const buffer = await fetchChunk(atlas.chunks[ci], signal)
       if (signal.aborted) return // another body was asked for while this chunk was on its way
       for (const p of byChunk[ci]) {
         if (meshes.has(p.id)) continue
-        const mirror = p.id === 'FJ3281' ? temporalMirrorSource : null
-        const m = buildPart(buffer, p, bodyId, mirror)
+        const m = buildPart(buffer, p, bodyId)
         meshes.set(p.id, m)
         root.add(m)
       }
