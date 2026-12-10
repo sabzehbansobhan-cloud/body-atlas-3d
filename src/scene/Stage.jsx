@@ -79,6 +79,7 @@ function Body() {
         }
         buildIndex(atlas, body)
         await loadModel(atlas, {
+          bodyId: body,
           signal: abort.signal,
           onChunk: (f) => {
             setProgress(f)
