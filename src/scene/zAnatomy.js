@@ -217,15 +217,47 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       if (!node) continue
       const system = systemOf(organ)
       if (!system) continue
+
+      // The right-side superficial muscle meshes are the clean reference surface.
+      // Mirror each matching right mesh across the sagittal plane for the left side.
+      // This keeps the two outer muscle layers continuous and prevents left-side
+      // source fragments from exposing the deeper atlas or clipping into the sternum.
+      let geometryNode = node
+      if (system === 'muscular_superficial' && /\\(left\\)$/i.test(partName(organ))) {
+        const rightName = partName(organ).replace(/\\(left\\)$/i, '(right)').toLowerCase()
+        const rightOrgan = (organsByFile.get(file) || []).find((candidate) =>
+          partName(candidate).toLowerCase() === rightName &&
+          systemOf(candidate) === 'muscular_superficial'
+        )
+        if (rightOrgan) {
+          const rightNode = nodes.get(rightOrgan.node) ||
+            nodes.get(THREE.PropertyBinding.sanitizeNodeName(rightOrgan.node))
+          if (rightNode) geometryNode = rightNode
+        }
+      }
+
       const meshes = []
-      if (node.isMesh) meshes.push(node)
-      else node.traverse((child) => { if (child.isMesh) meshes.push(child) })
+      if (geometryNode.isMesh) meshes.push(geometryNode)
+      else geometryNode.traverse((child) => { if (child.isMesh) meshes.push(child) })
       if (!meshes.length) continue
 
       for (const mesh of meshes) {
         const geometry = mesh.geometry.clone()
         geometry.applyMatrix4(mesh.matrixWorld)
-        if (!geometry.attributes.normal) geometry.computeVertexNormals()
+        if (geometryNode !== node && system === 'muscular_superficial') {
+          // Reflect the clean right-side reference into the anatomical left (+X).
+          geometry.scale(-1, 1, 1)
+          const index = geometry.index
+          if (index) {
+            for (let i = 0; i + 2 < index.count; i += 3) {
+              const b = index.getX(i + 1)
+              index.setX(i + 1, index.getX(i + 2))
+              index.setX(i + 2, b)
+            }
+            index.needsUpdate = true
+          }
+          geometry.computeVertexNormals()
+        } else if (!geometry.attributes.normal) geometry.computeVertexNormals()
         const packed = packGeometry(geometry, organ.organ_id, partName(organ), system, chunkIndex, serial++)
         if (!packed) continue
         packed.part._buffer = packed.buffer
