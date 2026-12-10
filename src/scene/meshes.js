@@ -95,22 +95,24 @@ function createBatches(atlas) {
   }
 }
 
-// Only the left male temporal bone has the over-deep lateral hollow.
-// Ease its outer surface outward by a few millimetres; preserve the natural concavity.
+// Correct the anterior-superior hollow on the left temporal bone only.
+// The first pass was centred too far posteriorly; the visible cavity is nearer
+// the orbit. Lift this local outer surface toward the contour seen on the right,
+// while retaining a shallow, smoothly blended depression.
 function softenMaleTemporalIndentation(buffer, p) {
   if (p.id !== 'FJ3281') return false
   const positions = new Float32Array(buffer, p.positions, p.vertexCount * 3)
-  const maxPush = 0.0035 // 3.5 mm: subtle correction, not a flattening
+  const maxPush = 0.007 // 7 mm maximum local contour correction
   for (let i = 0; i < p.vertexCount; i++) {
     const k = i * 3
     const x = positions[k], y = positions[k + 1], z = positions[k + 2]
     const lateral = x // Left temporal bone is on +X in this reference frame.
-    if (lateral < 0.045) continue
-    const dy = (y - 1.612) / 0.025
-    const dz = (z + 0.005) / 0.032
+    if (lateral < 0.043) continue
+    const dy = (y - 1.612) / 0.026
+    const dz = (z - 0.017) / 0.029
     const d2 = dy * dy + dz * dz
     if (d2 >= 1) continue
-    const edge = Math.min(1, Math.max(0, (lateral - 0.045) / 0.012))
+    const edge = Math.min(1, Math.max(0, (lateral - 0.043) / 0.014))
     const smooth = (1 - d2) * (1 - d2)
     positions[k] += maxPush * edge * smooth
   }
