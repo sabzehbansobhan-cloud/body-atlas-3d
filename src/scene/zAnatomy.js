@@ -223,8 +223,8 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       // This keeps the two outer muscle layers continuous and prevents left-side
       // source fragments from exposing the deeper atlas or clipping into the sternum.
       let geometryNode = node
-      if (system === 'muscular_superficial' && /\\(left\\)$/i.test(partName(organ))) {
-        const rightName = partName(organ).replace(/\\(left\\)$/i, '(right)').toLowerCase()
+      if (system === 'muscular_superficial' && /\(left\)$/i.test(partName(organ))) {
+        const rightName = partName(organ).replace(/\(left\)$/i, '(right)').toLowerCase()
         const rightOrgan = (organsByFile.get(file) || []).find((candidate) =>
           partName(candidate).toLowerCase() === rightName &&
           systemOf(candidate) === 'muscular_superficial'
