@@ -2,7 +2,7 @@ name: Build and publish Body Atlas
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/male-penis-grouping]
   workflow_dispatch:
 
 permissions:
@@ -40,4 +40,5 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./dist
           publish_branch: gh-pages
-          force_orphan: true
+          destination_dir: preview
+          force_orphan: false
