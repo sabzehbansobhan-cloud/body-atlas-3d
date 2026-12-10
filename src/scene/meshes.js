@@ -49,20 +49,9 @@ for (const s of SYSTEMS) {
 
 /** Fetch a packed chunk; static hosts may or may not add Content-Encoding for .gz. */
 async function fetchChunk(chunk, signal) {
-  // Hybrid atlas chunks are packed in memory while their source GLBs are parsed.
-  // Their `bytes` describes this packed renderer buffer, not the original GLB.
-  // Return that buffer directly instead of fetching the original GLB URL again.
-  if (chunk.buffer instanceof ArrayBuffer) return chunk.buffer
-
   const useGzip = !!chunk.gzip && typeof DecompressionStream !== 'undefined'
-  const path = useGzip ? chunk.gzip : chunk.url
-  // Atlas chunks normally live under this app's public/models directory, but
-  // hybrid-source chunks may be hosted by a separate static asset origin.
-  // Preserve absolute URLs instead of incorrectly prefixing them with BASE_URL.
-  const isAbsolute = path.startsWith('https://') || path.startsWith('http://') || path.startsWith('//')
-  const url = isAbsolute ? path : asset(path)
-  const res = await fetch(url, { signal })
-  if (!res.ok) throw new Error(`Could not load model chunk ${chunk.url} (HTTP ${res.status}).`)
+  const res = await fetch(asset(useGzip ? chunk.gzip : chunk.url), { signal })
+  if (!res.ok) throw new Error(`Could not load ${chunk.url}`)
   let buf = await res.arrayBuffer()
   const head = new Uint8Array(buf, 0, 2)
   if (useGzip && head[0] === 0x1f && head[1] === 0x8b) {
@@ -95,11 +84,41 @@ function createBatches(atlas) {
   }
 }
 
-function buildPart(buffer, p) {
+// The male BodyParts3D temporal bones have a locally over-deep lateral contour.
+ // Ease only the outer surface outward by a few millimetres; keep the natural temporal
+ // concavity and leave every other structure, including the female atlas, untouched.
+function softenMaleTemporalIndentation(buffer, p) {
+  if (p.id !== 'FJ3281' && p.id !== 'FJ3386') return false
+  const positions = new Float32Array(buffer, p.positions, p.vertexCount * 3)
+  const side = p.id === 'FJ3281' ? 1 : -1
+  const cy = 1.612
+  const cz = -0.005
+  const ry = 0.025
+  const rz = 0.032
+  const maxPush = 0.0035 // 3.5 mm: subtle contour correction, not a flattening
+  for (let i = 0; i < p.vertexCount; i++) {
+    const k = i * 3
+    const x = positions[k], y = positions[k + 1], z = positions[k + 2]
+    const lateral = side * x
+    if (lateral < 0.045) continue
+    const dy = (y - cy) / ry
+    const dz = (z - cz) / rz
+    const d2 = dy * dy + dz * dz
+    if (d2 >= 1) continue
+    const edge = Math.min(1, Math.max(0, (lateral - 0.045) / 0.012))
+    const smooth = (1 - d2) * (1 - d2)
+    positions[k] += side * maxPush * edge * smooth
+  }
+  return true
+}
+
+function buildPart(buffer, p, bodyId) {
+  const corrected = bodyId === 'male' && softenMaleTemporalIndentation(buffer, p)
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buffer, p.positions, p.vertexCount * 3), 3))
   g.setAttribute('normal', new THREE.BufferAttribute(new Int16Array(buffer, p.normals, p.vertexCount * 3), 3, true))
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(buffer, p.indices, p.indexCount), 1))
+  if (corrected) g.computeVertexNormals()
   g.computeBoundingSphere()
   const m = new THREE.Mesh(g, glow[p.system])
   m.userData.partId = p.id
@@ -130,7 +149,7 @@ export function resetModel() {
   explode.dirty = true
 }
 
-export async function loadModel(atlas, { onChunk, signal }) {
+export async function loadModel(atlas, { onChunk, signal, bodyId }) {
   setBodyBox(atlas)
   createBatches(atlas)
   const byChunk = atlas.chunks.map(() => [])
@@ -144,7 +163,7 @@ export async function loadModel(atlas, { onChunk, signal }) {
       if (signal.aborted) return // another body was asked for while this chunk was on its way
       for (const p of byChunk[ci]) {
         if (meshes.has(p.id)) continue
-        const m = buildPart(buffer, p)
+        const m = buildPart(buffer, p, bodyId)
         meshes.set(p.id, m)
         root.add(m)
       }
