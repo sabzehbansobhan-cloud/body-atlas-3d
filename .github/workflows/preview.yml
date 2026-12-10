@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/male-penis-grouping
+      - fix/male-temporal-bone-contour
 
 permissions:
   contents: write
@@ -19,7 +20,7 @@ jobs:
       - name: Check out feature branch
         uses: actions/checkout@v4
         with:
-          ref: feature/male-penis-grouping
+          ref: ${{ github.ref }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
