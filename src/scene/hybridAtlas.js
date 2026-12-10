@@ -9,9 +9,9 @@ import { buildZAnatomyAtlas } from './zAnatomy.js'
 //   vessels, nerves and other systems.
 // Both datasets use the same BodyParts3D-derived male reference coordinate frame.
 const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'muscular_superficial', 'muscular_deep', 'connective'])
-// Use Anatria / Z-Anatomy for the skull and upper-cervical skeleton.
-// BodyParts3D continues to provide the rest of the male skeleton and the
-// non-skeletal anatomy, avoiding duplicate cranial meshes.
+// Keep the skull and upper-cervical bones from BodyParts3D, matching the
+// production reference model and keeping them registered to cranial contents.
+// Anatria / Z-Anatomy supplies the remaining selected skeletal structures.
 const HEAD_SKELETAL = /bone|tooth|gingiva|atlas|axis|vertebra|intervertebral disc/i
 // The BodyParts3D head muscles share the exact cranial reference geometry
 // with the retained BodyParts3D skull. Use them for deep head structures;
@@ -49,12 +49,9 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   }
 
   onProgress(0.08)
-  // Remove BodyParts3D skull and upper-cervical bones so they cannot overlap
-  // the replacement Z-Anatomy meshes. Keep the rest of its skeleton intact.
+  // Retain BodyParts3D head and upper-cervical bones exactly as in production.
   const bodyParts = base.parts.filter((part) =>
-    !ANATRIA_SYSTEMS.has(part.system) ||
-    (part.system === 'skeletal' && !isBodyPartsHeadSkeleton(part)) ||
-    isBodyPartsHeadMuscle(part)
+    !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part) || isBodyPartsHeadMuscle(part)
   )
   // BodyParts3D supplies the skull-registered eye and upper-neck muscles;
   // expose these in the deep-muscle control instead of leaving them in the
@@ -75,7 +72,8 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
 
   const selected = anatria.parts.filter((part) =>
     ANATRIA_SYSTEMS.has(part.system) &&
-    // Include Z-Anatomy's skull and upper-cervical bones in the hybrid model.
+    // Avoid duplicate skull and upper-cervical bones from Z-Anatomy.
+    !(part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || '')) &&
     !(isAnatriaDeepHeadMuscle(part) && bodyHeadMuscleKeys.has(muscleKey(part.name)))
   )
   const usedOldChunks = [...new Set(selected.map((part) => part.chunk))].sort((a, b) => a - b)
@@ -104,7 +102,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   const chunks = [...base.chunks, ...anatriaChunks]
   return {
     version: 'Hybrid anatomy atlas 1',
-    source: 'Anatria / Z-Anatomy for skull, upper-cervical skeleton, muscles and connective tissue; BodyParts3D 4.0 for remaining anatomy',
+    source: 'BodyParts3D 4.0 for skull and remaining anatomy; Anatria / Z-Anatomy for selected muscles, skeletal structures and connective tissue',
     sex: 'male',
     scope: 'Hybrid adult male reference anatomy',
     parts,
