@@ -81,6 +81,7 @@ function Body() {
         buildIndex(atlas, body)
         await loadModel(atlas, {
           signal: abort.signal,
+          bodyId: body,
           onChunk: (f) => {
             setProgress(f)
             bumpScene()
