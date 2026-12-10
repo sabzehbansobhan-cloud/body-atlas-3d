@@ -49,9 +49,20 @@ for (const s of SYSTEMS) {
 
 /** Fetch a packed chunk; static hosts may or may not add Content-Encoding for .gz. */
 async function fetchChunk(chunk, signal) {
+  // Hybrid atlas chunks are packed in memory while their source GLBs are parsed.
+  // Their `bytes` describes this packed renderer buffer, not the original GLB.
+  // Return that buffer directly instead of fetching the original GLB URL again.
+  if (chunk.buffer instanceof ArrayBuffer) return chunk.buffer
+
   const useGzip = !!chunk.gzip && typeof DecompressionStream !== 'undefined'
-  const res = await fetch(asset(useGzip ? chunk.gzip : chunk.url), { signal })
-  if (!res.ok) throw new Error(`Could not load ${chunk.url}`)
+  const path = useGzip ? chunk.gzip : chunk.url
+  // Atlas chunks normally live under this app's public/models directory, but
+  // hybrid-source chunks may be hosted by a separate static asset origin.
+  // Preserve absolute URLs instead of incorrectly prefixing them with BASE_URL.
+  const isAbsolute = path.startsWith('https://') || path.startsWith('http://') || path.startsWith('//')
+  const url = isAbsolute ? path : asset(path)
+  const res = await fetch(url, { signal })
+  if (!res.ok) throw new Error(`Could not load model chunk ${chunk.url} (HTTP ${res.status}).`)
   let buf = await res.arrayBuffer()
   const head = new Uint8Array(buf, 0, 2)
   if (useGzip && head[0] === 0x1f && head[1] === 0x8b) {

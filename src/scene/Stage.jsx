@@ -11,6 +11,7 @@ import {
 import { fx } from './fx.js'
 import { MOTION, REDUCED } from '../motion.js'
 import OrganDetail from './OrganDetail.jsx'
+import { buildHybridAtlas } from './hybridAtlas.js'
 
 // Post effects (ambient occlusion) load only when high quality is on.
 const Effects = lazy(() => import('./Effects.jsx'))
@@ -41,9 +42,17 @@ function Body() {
     bumpScene()
     ;(async () => {
       try {
-        const res = await fetch(BODIES[body].atlas, { signal: abort.signal })
-        if (!res.ok) throw new Error(`The ${BODIES[body].label.toLowerCase()} body couldn’t load.`)
-        const atlas = await res.json()
+        let atlas
+        if (body === 'male') {
+          atlas = await buildHybridAtlas({
+            signal: abort.signal,
+            onProgress: (fraction) => setProgress(fraction * 0.72),
+          })
+        } else {
+          const res = await fetch(BODIES[body].atlas, { signal: abort.signal })
+          if (!res.ok) throw new Error(`The ${BODIES[body].label.toLowerCase()} body couldn’t load.`)
+          atlas = await res.json()
+        }
         if (abort.signal.aborted) return
         // Hair and outer skin are intentionally excluded from the student atlas.
         // Filter them before indexing or creating any meshes.
@@ -67,16 +76,8 @@ function Body() {
             .map((concept) => ({ ...concept, elements: concept.elements.filter((id) => !removedSkin.has(id)) }))
             .filter((concept) => concept.elements.length > 0)
         }
-        // School-friendly male reference: remove only external genital structures.
-        if (body === 'male') {
-          const hidden = new Set(atlas.parts.filter((part) =>
-            /^(glans penis|corpus cavernosum of penis|corpus spongiosum of penis|left testis|right testis|testis)$/i.test(part.name.trim())
-          ).map((part) => part.id))
-          atlas.parts = atlas.parts.filter((part) => !hidden.has(part.id))
-          atlas.concepts = atlas.concepts.map((concept) => ({
-            ...concept, elements: concept.elements.filter((id) => !hidden.has(id)),
-          })).filter((concept) => concept.elements.length > 0)
-        }
+        // Keep the complete reproductive anatomy in the male reference.
+        // Individual structures remain independently searchable and selectable.
         buildIndex(atlas, body)
         await loadModel(atlas, {
           bodyId: body,

@@ -80,6 +80,11 @@ export function buildIndex(atlas, body) {
     seen.add(key)
     index.searchList.push({ label: p.name, kind: 'part', key: p.id, size: 1 })
   }
+  // The male atlas has no single FMA concept named "penis". Expose its
+  // existing component concepts as one searchable grouped selection instead.
+  if (body === 'male' && partsOfConcepts(['penis']).length) {
+    index.searchList.unshift({ label: 'Penis', kind: 'concept', key: 'penis', size: partsOfConcepts(['penis']).length })
+  }
 }
 
 export function search(query, limit = 8) {
