@@ -10,19 +10,6 @@ import { buildZAnatomyAtlas } from './zAnatomy.js'
 // Both datasets use the same BodyParts3D-derived male reference coordinate frame.
 const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'muscular_superficial', 'muscular_deep', 'connective'])
 
-// Original BodyParts3D 4.0 whole-body skin surface (FJ2810 / FMA7163).
-// Its coordinates match the male BodyParts3D reference frame.
-const SKIN_ASSET = 'https://raw.githubusercontent.com/mhgd3250905/3D-Body/c2b162684ff1392b0492563f0e1fff5ed8814ea0/public/anatomy/'
-const SKIN_PART = {
-  id: 'FJ2810', name: 'Skin', system: 'skin', chunk: 0,
-  positions: 0, normals: 274824, indices: 412236,
-  vertexCount: 22902, indexCount: 134232,
-  bounds: [[-0.334119, 0, -0.1452476], [0.332825, 1.7194712, 0.146783]],
-}
-const SKIN_CHUNK = {
-  url: `${SKIN_ASSET}skin.bin`, bytes: 949164,
-  gzip: `${SKIN_ASSET}skin.bin.gz`, gzipBytes: 587571,
-}
 // Keep the skull and upper-cervical bones from BodyParts3D, matching the
 // production reference model and keeping them registered to cranial contents.
 // Anatria / Z-Anatomy supplies the remaining selected skeletal structures.
@@ -64,9 +51,11 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
 
   onProgress(0.08)
   // Retain BodyParts3D head and upper-cervical bones exactly as in production.
-  const bodyParts = base.parts.filter((part) =>
-    !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part) || isBodyPartsHeadMuscle(part)
-  )
+  const bodyParts = base.parts
+    .filter((part) => part.id !== 'FJ2814')
+    .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part) || isBodyPartsHeadMuscle(part))
+  // Reuse the original packed BodyParts3D skin mesh, not a separately sourced substitute.
+  for (const part of bodyParts) if (part.id === 'FJ2810') part.system = 'skin'
   // BodyParts3D supplies the skull-registered eye and upper-neck muscles;
   // expose these in the deep-muscle control instead of leaving them in the
   // legacy generic “muscular” system.
@@ -112,13 +101,11 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     elements: [...concept.elements],
   }))
 
-  const skinPart = { ...SKIN_PART, chunk: base.chunks.length + anatriaChunks.length }
-  conceptMap.set('skin', { name: 'skin', elements: new Set([skinPart.id]) })
-  const parts = [...bodyParts, ...selected, skinPart]
-  const chunks = [...base.chunks, ...anatriaChunks, SKIN_CHUNK]
+  const parts = [...bodyParts, ...selected]
+  const chunks = [...base.chunks, ...anatriaChunks]
   return {
     version: 'Hybrid anatomy atlas 1',
-    source: 'BodyParts3D 4.0 for skull, skin and remaining anatomy; Anatria / Z-Anatomy for selected muscles, skeletal structures and connective tissue',
+    source: 'BodyParts3D 4.0 for skull, original skin surface and remaining anatomy; Anatria / Z-Anatomy for selected muscles, skeletal structures and connective tissue',
     sex: 'male',
     scope: 'Hybrid adult male reference anatomy',
     parts,
@@ -127,7 +114,6 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     triangles: parts.reduce((sum, part) => sum + part.indexCount / 3, 0),
     stats: {
       bodyParts3DParts: bodyParts.length,
-      skinParts: 1,
       anatriaParts: selected.length,
       anatriaManifestParts: anatria.stats.manifestOrgans,
       anatriaFiles: anatria.stats.files,

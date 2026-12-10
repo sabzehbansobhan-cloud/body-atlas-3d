@@ -290,7 +290,7 @@ function applyExplode() {
 const layerOpacity = {}
 export function setLayerOpacity(opacity) {
   for (const s of SYSTEMS) {
-    const o = opacity[s.id] ?? (s.id === 'skin' ? 0.22 : 1)
+    const o = opacity[s.id] ?? 1
     layerOpacity[s.id] = o
     const see = o < 0.999
     const m = solid[s.id]

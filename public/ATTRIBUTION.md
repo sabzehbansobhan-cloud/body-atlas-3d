@@ -44,6 +44,4 @@ The male reference body is assembled at runtime from two non-overlapping geometr
 The Anatria GLB geometry is transformed into the viewer's packed buffer format in the browser. BodyParts3D's pre-packed chunks are loaded as the remaining layer. The datasets share the BodyParts3D-derived adult male reference, but this is a hybrid educational assembly, not a single clinical scan. Visual alignment, source coverage and anatomical completeness still require review; the source datasets do not guarantee every structure is represented.
 
 
-## Male skin surface
-
-The male skin shell (FJ2810 / FMA7163) is the original whole-body Skin structure from BodyParts3D 4.0, redistributed in packed form by [3D-Body](https://github.com/mhgd3250905/3D-Body) at commit `c2b162684ff1392b0492563f0e1fff5ed8814ea0`. The geometry remains BodyParts3D data under CC BY 4.0 and uses the same metre / +Y-up / anatomical-left +X reference frame as the male BodyParts3D atlas. It is loaded as a separate, translucent system so internal anatomy remains visible. Source dataset and license: https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html and https://creativecommons.org/licenses/by/4.0/.
+The male skin surface uses the original BodyParts3D 4.0 FJ2810 / FMA7163 mesh and packed geometry already included in this repository's BodyParts3D atlas. No third-party replacement mesh is used.
