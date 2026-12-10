@@ -35,7 +35,7 @@ export const SYSTEMS = [
     blurb: 'ساختارهای دستگاه تولیدمثل مردانه در این مدل، در تولید و انتقال سلول‌های جنسی و ترشح هورمون‌های جنسی نقش دارند.' },
   { id: 'connective', name: 'Connective tissue', latin: 'Textus connectivus', color: '#aac3b9', icon: 'link',
     blurb: 'غضروف‌ها، رباط‌ها و پرده‌هایی که ساختارهای بدن را به هم پیوند می‌دهند، ضربه‌ها را جذب می‌کنند و آن‌ها را از هم جدا می‌سازند.' },
-  { id: 'skin', name: 'Skin', latin: 'Integumentum', color: '#d8b49b', icon: 'body',
+  { id: 'skin', name: 'Skin', latin: 'Integumentum', color: '#d8b49b', icon: 'layers',
     blurb: 'پوست، پوشش بیرونی بدن است و از بافت‌های زیرین محافظت می‌کند. در این مدل به‌صورت لایه‌ای نیمه‌شفاف نمایش داده می‌شود تا ساختارهای داخلی همچنان دیده شوند.' },
   // Female body only: mammary anatomy is independently switchable; the outer skin mesh is removed.
   { id: 'integumentary', name: 'Mammary structures', latin: 'Glandulae mammariae', color: '#bc9c7e', icon: 'gland',
