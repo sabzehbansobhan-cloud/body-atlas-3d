@@ -226,10 +226,10 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       // while retaining each left structure's own name and selectable ID.
       let geometryNode = node
       let mirroredFromRight = false
-      const isPairedLeft = /\\(left\\)$/i.test(partName(organ))
+      const isPairedLeft = /\(left\)$/i.test(partName(organ))
       const mirrorSystem = system === 'muscular_superficial' || system === 'skeletal'
       if (mirrorSystem && isPairedLeft) {
-        const rightName = partName(organ).replace(/\\(left\\)$/i, '(right)').toLowerCase()
+        const rightName = partName(organ).replace(/\(left\)$/i, '(right)').toLowerCase()
         const rightOrgan = (organsByFile.get(file) || []).find((candidate) =>
           partName(candidate).toLowerCase() === rightName &&
           systemOf(candidate) === system
