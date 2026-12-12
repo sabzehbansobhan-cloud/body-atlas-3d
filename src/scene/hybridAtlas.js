@@ -8,7 +8,7 @@ import { buildZAnatomyAtlas } from './zAnatomy.js'
 // - BodyParts3D 4.0 supplies the remaining male anatomy, including organs,
 //   vessels, nerves and other systems.
 // Both datasets use the same BodyParts3D-derived male reference coordinate frame.
-const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'muscular_superficial', 'muscular_deep', 'connective'])
+const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'muscular_superficial', 'muscular_deep', 'connective', 'skin'])
 
 // Keep the skull and upper-cervical bones from BodyParts3D, matching the
 // production reference model and keeping them registered to cranial contents.
@@ -51,11 +51,11 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
 
   onProgress(0.08)
   // Retain BodyParts3D head and upper-cervical bones exactly as in production.
+  // The old single-piece BodyParts3D skin is intentionally excluded: the male
+  // surface now comes from Anatria's individually selectable regional patches.
   const bodyParts = base.parts
-    .filter((part) => part.id !== 'FJ2814')
+    .filter((part) => part.id !== 'FJ2814' && part.id !== 'FJ2810')
     .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part) || isBodyPartsHeadMuscle(part))
-  // Reuse the original packed BodyParts3D skin mesh, not a separately sourced substitute.
-  for (const part of bodyParts) if (part.id === 'FJ2810') part.system = 'skin'
   // BodyParts3D supplies the skull-registered eye and upper-neck muscles;
   // expose these in the deep-muscle control instead of leaving them in the
   // legacy generic “muscular” system.
@@ -105,7 +105,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   const chunks = [...base.chunks, ...anatriaChunks]
   return {
     version: 'Hybrid anatomy atlas 1',
-    source: 'BodyParts3D 4.0 for skull, original skin surface and remaining anatomy; Anatria / Z-Anatomy for selected muscles, skeletal structures and connective tissue',
+    source: 'BodyParts3D 4.0 for skull and remaining anatomy; Anatria / Z-Anatomy for selectable regional surface patches, muscles, skeletal structures and connective tissue',
     sex: 'male',
     scope: 'Hybrid adult male reference anatomy',
     parts,
