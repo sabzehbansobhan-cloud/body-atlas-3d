@@ -8,7 +8,7 @@ import { buildZAnatomyAtlas } from './zAnatomy.js'
 // - BodyParts3D 4.0 supplies the remaining male anatomy, including organs,
 //   vessels, nerves and other systems.
 // Both datasets use the same BodyParts3D-derived male reference coordinate frame.
-const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'muscular_superficial', 'muscular_deep', 'connective', 'skin'])
+const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'muscular_superficial', 'muscular_deep', 'connective'])
 
 // Keep the skull and upper-cervical bones from BodyParts3D, matching the
 // production reference model and keeping them registered to cranial contents.
