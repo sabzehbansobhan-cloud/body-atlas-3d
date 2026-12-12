@@ -37,8 +37,11 @@ function muscleKey(name) {
     .sort()
     .join(' ')
 }
-function isBodyPartsHeadSkeleton(part) {
-  return part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || '')
+function isBodyPartsHeadSkeleton(part, skullBoneIds) {
+  return part.system === 'skeletal' && (
+    skullBoneIds.has(part.id) ||
+    (part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || ''))
+  )
 }
 
 export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
@@ -50,6 +53,11 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   }
 
   onProgress(0.08)
+  // Use the atlas' own Skull concept as the authoritative list of cranial bones.
+  // This includes facial bones such as both maxillae, which name-based filtering missed.
+  const partById = new Map(base.parts.map((part) => [part.id, part]))
+  const skullConcept = base.concepts.find((concept) => concept.id === 'FMA46565')
+  const skullBoneIds = new Set((skullConcept?.elements || []).filter((id) => partById.get(id)?.system === 'skeletal'))
   // Keep the skull/upper neck and the pelvic ring from the same BodyParts3D
   // reference as the digestive organs. This is a controlled compatibility test:
   // Anatria's hip bones and sacrum were visually misregistered against the
@@ -58,7 +66,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   const BODY_PARTS_PELVIS = new Set(['FJ3152', 'FJ3288', 'FJ3393'])
   const bodyParts = base.parts
     .filter((part) => part.id !== 'FJ2814' && part.id !== 'FJ2810')
-    .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part) || isBodyPartsHeadMuscle(part) || BODY_PARTS_PELVIS.has(part.id))
+    .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part, skullBoneIds) || isBodyPartsHeadMuscle(part) || BODY_PARTS_PELVIS.has(part.id))
   // BodyParts3D supplies the skull-registered eye and upper-neck muscles;
   // expose these in the deep-muscle control instead of leaving them in the
   // legacy generic “muscular” system.
