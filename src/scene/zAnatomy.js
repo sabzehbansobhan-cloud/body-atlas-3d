@@ -219,21 +219,28 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       const system = systemOf(organ)
       if (!system) continue
 
-      // The right-side superficial muscle meshes are the clean reference surface.
-      // Mirror each matching right mesh across the sagittal plane for the left side.
-      // This keeps the two outer muscle layers continuous and prevents left-side
-      // source fragments from exposing the deeper atlas or clipping into the sternum.
+      // Use the anatomically clean right-side source as the reference for
+      // paired left-side geometry. This preserves the existing superficial
+      // muscle correction and extends it to every paired skeletal structure.
+      // Reflection across the sagittal plane rebuilds the left side (+X)
+      // while retaining each left structure's own name and selectable ID.
       let geometryNode = node
-      if (system === 'muscular_superficial' && /\(left\)$/i.test(partName(organ))) {
-        const rightName = partName(organ).replace(/\(left\)$/i, '(right)').toLowerCase()
+      let mirroredFromRight = false
+      const isPairedLeft = /\\(left\\)$/i.test(partName(organ))
+      const mirrorSystem = system === 'muscular_superficial' || system === 'skeletal'
+      if (mirrorSystem && isPairedLeft) {
+        const rightName = partName(organ).replace(/\\(left\\)$/i, '(right)').toLowerCase()
         const rightOrgan = (organsByFile.get(file) || []).find((candidate) =>
           partName(candidate).toLowerCase() === rightName &&
-          systemOf(candidate) === 'muscular_superficial'
+          systemOf(candidate) === system
         )
         if (rightOrgan) {
           const rightNode = nodes.get(rightOrgan.node) ||
             nodes.get(THREE.PropertyBinding.sanitizeNodeName(rightOrgan.node))
-          if (rightNode) geometryNode = rightNode
+          if (rightNode) {
+            geometryNode = rightNode
+            mirroredFromRight = true
+          }
         }
       }
 
@@ -245,7 +252,7 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       for (const mesh of meshes) {
         const geometry = mesh.geometry.clone()
         geometry.applyMatrix4(mesh.matrixWorld)
-        if (geometryNode !== node && system === 'muscular_superficial') {
+        if (mirroredFromRight) {
           // Reflect the clean right-side reference into the anatomical left (+X).
           geometry.scale(-1, 1, 1)
           const index = geometry.index
