@@ -50,7 +50,7 @@ export const SYSTEM_BY_ID = Object.fromEntries(SYSTEMS.map((s) => [s.id, s]))
 // Muscles hide the organs, so they start switched off.
 export const DEFAULT_VISIBLE = [
   'skeletal', 'cardiac', 'arterial', 'venous', 'nervous', 'respiratory', 'digestive',
-  'urinary', 'sensory', 'endocrine', 'lymphatic', 'reproductive', 'connective', 'skin',
+  'urinary', 'sensory', 'endocrine', 'lymphatic', 'connective', 'skin',
 ]
 
 export const FEATURED = [
