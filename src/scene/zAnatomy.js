@@ -79,7 +79,7 @@ function systemOf(organ) {
     case 'endocrine': return 'endocrine'
     case 'lymphatic': return 'lymphatic'
     case 'reproductive': return 'reproductive'
-    case 'regional': return 'regional'
+    case 'regional': return 'skin'
     default: return null
   }
 }
@@ -157,12 +157,13 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
     throw new Error('The Anatria manifest has an unsupported format.')
   }
 
-  // The hybrid male atlas consumes Anatria skeletal, muscular and articular
-  // structures. Articular is required for ligaments and joint structures.
+  // The hybrid male atlas consumes Anatria skeletal, muscular, articular and
+  // regional surface structures. The regional meshes are the selectable
+  // surface patches (including left/right pectoral regions), not a single shell.
   // Restrict the manifest before building the file list so unrelated GLBs
   // are not downloaded.
   const sourceOrgans = manifest.organs.filter((organ) =>
-    (organ.system === 'skeletal' || organ.system === 'muscular' || organ.system === 'articular') &&
+    (organ.system === 'skeletal' || organ.system === 'muscular' || organ.system === 'articular' || organ.system === 'regional') &&
     !FASCIA.test(organ.name_en || '') && !MISLEADING_SURFACE_SHEETS.test(organ.name_en || '') &&
     !(organ.path || []).some((part) => part === 'Muscular insertions' || part === 'Fascia' || part === 'Superficial muscles')
   )
