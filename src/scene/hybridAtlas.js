@@ -50,12 +50,15 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   }
 
   onProgress(0.08)
-  // Retain BodyParts3D head and upper-cervical bones exactly as in production.
-  // The old single-piece BodyParts3D skin is intentionally excluded: the male
-  // surface now comes from Anatria's individually selectable regional patches.
+  // Keep the skull/upper neck and the pelvic ring from the same BodyParts3D
+  // reference as the digestive organs. This is a controlled compatibility test:
+  // Anatria's hip bones and sacrum were visually misregistered against the
+  // BodyParts3D bowel in the combined scene. The rest of the selected Anatria
+  // skeleton remains unchanged. The old single-piece BodyParts3D skin stays out.
+  const BODY_PARTS_PELVIS = new Set(['FJ3152', 'FJ3288', 'FJ3393'])
   const bodyParts = base.parts
     .filter((part) => part.id !== 'FJ2814' && part.id !== 'FJ2810')
-    .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part) || isBodyPartsHeadMuscle(part))
+    .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part) || isBodyPartsHeadMuscle(part) || BODY_PARTS_PELVIS.has(part.id))
   // BodyParts3D supplies the skull-registered eye and upper-neck muscles;
   // expose these in the deep-muscle control instead of leaving them in the
   // legacy generic “muscular” system.
@@ -77,6 +80,8 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     ANATRIA_SYSTEMS.has(part.system) &&
     // Avoid duplicate skull and upper-cervical bones from Z-Anatomy.
     !(part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || '')) &&
+    // Use the BodyParts3D pelvic ring for alignment with BodyParts3D digestive organs.
+    !(part.system === 'skeletal' && /^(hip bone \((left|right)\)|sacrum|coccyx)$/i.test(part.name || '')) &&
     !(isAnatriaDeepHeadMuscle(part) && bodyHeadMuscleKeys.has(muscleKey(part.name)))
   )
   const usedOldChunks = [...new Set(selected.map((part) => part.chunk))].sort((a, b) => a - b)
