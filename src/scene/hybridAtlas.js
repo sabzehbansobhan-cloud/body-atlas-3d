@@ -13,7 +13,7 @@ const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'muscular_superficial',
 // Keep the skull and upper-cervical bones from BodyParts3D, matching the
 // production reference model and keeping them registered to cranial contents.
 // Anatria / Z-Anatomy supplies the remaining selected skeletal structures.
-const HEAD_SKELETAL = /bone|tooth|gingiva|atlas|axis|vertebra|intervertebral disc/i
+const HEAD_SKELETAL = /bone|tooth|gingiva|mandible|atlas|axis|vertebra|intervertebral disc/i
 // The BodyParts3D head muscles share the exact cranial reference geometry
 // with the retained BodyParts3D skull. Use them for deep head structures;
 // keep Anatria's superficial facial-expression muscles as the outer layer.
