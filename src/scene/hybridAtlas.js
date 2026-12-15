@@ -5,8 +5,9 @@ import { buildZAnatomyAtlas } from './zAnatomy.js'
 // - Anatria's curated Z-Anatomy-derived meshes supply bones, separately selectable
 //   superficial/deep skeletal muscles, selected tendons, ligaments and cartilage.
 // - BodyParts3D connective meshes are removed to prevent overlapping duplicate layers.
-// - BodyParts3D 4.0 supplies the remaining male anatomy, including organs,
-//   vessels and other systems; Anatria supplies the brain, spinal cord and nerves.
+// - BodyParts3D 4.0 supplies the brain, skull and remaining male anatomy.
+// - Anatria supplies selected muscles, bones, connective tissue, dura relabelled
+//   as spinal cord, and peripheral nerves.
 // Both datasets use the same BodyParts3D-derived male reference coordinate frame.
 const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'muscular_superficial', 'muscular_deep', 'connective', 'nervous', 'spinal_cord', 'peripheral_nerves', 'sensory'])
 
@@ -45,6 +46,9 @@ function isBodyPartsHeadSkeleton(part, skullElements) {
     (part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || ''))
   )
 }
+function isBodyPartsBrain(part, brainElements) {
+  return brainElements.has(part.id)
+}
 
 export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   const response = await fetch(BODIES.male.atlas, { signal })
@@ -61,9 +65,11 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   // geometry frame as the surrounding Anatria muscle meshes.
   const skullConcept = base.concepts.find((concept) => String(concept.name).toLowerCase() === 'skull')
   const skullElements = new Set(skullConcept?.elements || [])
+  const brainConcept = base.concepts.find((concept) => String(concept.name).toLowerCase() === 'brain')
+  const brainElements = new Set(brainConcept?.elements || [])
   const bodyParts = base.parts
     .filter((part) => part.id !== 'FJ2814' && part.id !== 'FJ2810')
-    .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part, skullElements) || isBodyPartsHeadMuscle(part))
+    .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part, skullElements) || isBodyPartsHeadMuscle(part) || isBodyPartsBrain(part, brainElements))
     .filter((part) => !(/^(hip bone \((left|right)\)|sacrum|coccyx)$/i.test(part.name || '')))
   // BodyParts3D supplies the skull-registered eye and upper-neck muscles;
   // expose these in the deep-muscle control instead of leaving them in the
@@ -82,13 +88,11 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     onProgress: (fraction) => onProgress(0.16 + fraction * 0.84),
   })
 
-  // Do not silently publish a brain-only nervous system if the nerve GLB
-  // stops matching its manifest or the generated cord surface is missing.
+  // The brain stays in the BodyParts3D reference coordinates so it remains
+  // registered inside the retained BodyParts3D skull. Anatria contributes
+  // peripheral nerves and the spinal dura displayed under the name "Spinal cord".
   if (anatria.stats.peripheralNerveMeshesPacked < 200) {
     throw new Error('The Anatria peripheral nerve meshes did not load completely.')
-  }
-  if (anatria.stats.spinalCordMeshesPacked < 30 || !anatria.stats.syntheticSpinalCord) {
-    throw new Error('The spinal cord geometry is incomplete.')
   }
 
   const selected = anatria.parts.filter((part) =>
@@ -123,7 +127,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   const chunks = [...base.chunks, ...anatriaChunks]
   return {
     version: 'Hybrid anatomy atlas 1',
-    source: 'BodyParts3D 4.0 for skull and remaining anatomy; Anatria / Z-Anatomy for regional surface patches, muscles, bones, connective tissue, spinal cord and nerves',
+    source: 'BodyParts3D 4.0 for brain, skull and remaining anatomy; Anatria / Z-Anatomy for regional surface patches, muscles, bones, connective tissue, spinal dura and peripheral nerves',
     sex: 'male',
     scope: 'Hybrid adult male reference anatomy',
     parts,
