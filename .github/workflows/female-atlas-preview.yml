@@ -1,0 +1,43 @@
+name: Build and publish Female Atlas preview
+
+on:
+  push:
+    branches: [feature/female-atlas-import]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: female-atlas-preview-publish
+  cancel-in-progress: true
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out isolated preview branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: female-atlas/package-lock.json
+
+      - name: Install Female Atlas dependencies
+        working-directory: female-atlas
+        run: npm ci
+
+      - name: Build Female Atlas
+        working-directory: female-atlas
+        run: npm run build
+
+      - name: Publish to a separate GitHub Pages folder
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./female-atlas/dist
+          publish_branch: gh-pages
+          destination_dir: female-atlas-preview
+          keep_files: true
