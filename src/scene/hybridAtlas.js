@@ -6,7 +6,7 @@ import { buildZAnatomyAtlas } from './zAnatomy.js'
 //   superficial/deep skeletal muscles, selected tendons, ligaments and cartilage.
 // - BodyParts3D connective meshes are removed to prevent overlapping duplicate layers.
 // - BodyParts3D 4.0 supplies the remaining male anatomy, including organs,
-//   vessels, nerves and other systems.
+//   vessels and other systems; Anatria supplies the brain, spinal cord and nerves.
 // Both datasets use the same BodyParts3D-derived male reference coordinate frame.
 const ANATRIA_SYSTEMS = new Set(['skeletal', 'muscular', 'muscular_superficial', 'muscular_deep', 'connective', 'nervous', 'spinal_cord', 'peripheral_nerves', 'sensory'])
 
@@ -114,7 +114,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   const chunks = [...base.chunks, ...anatriaChunks]
   return {
     version: 'Hybrid anatomy atlas 1',
-    source: 'BodyParts3D 4.0 for skull and remaining anatomy; Anatria / Z-Anatomy for selectable regional surface patches, muscles, skeletal structures and connective tissue',
+    source: 'BodyParts3D 4.0 for skull and remaining anatomy; Anatria / Z-Anatomy for regional surface patches, muscles, bones, connective tissue, spinal cord and nerves',
     sex: 'male',
     scope: 'Hybrid adult male reference anatomy',
     parts,
@@ -126,6 +126,10 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
       anatriaParts: selected.length,
       anatriaManifestParts: anatria.stats.manifestOrgans,
       anatriaFiles: anatria.stats.files,
+      nervousParts: selected.filter((part) => part.system === 'nervous').length,
+      spinalCordParts: selected.filter((part) => part.system === 'spinal_cord').length,
+      peripheralNerveParts: selected.filter((part) => part.system === 'peripheral_nerves').length,
+      sensoryParts: selected.filter((part) => part.system === 'sensory').length,
       totalParts: parts.length,
     },
   }
