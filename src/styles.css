@@ -554,3 +554,39 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .panel > *, .caption, .sheet, .sheet-backdrop { animation: none !important; }
 }
+
+
+/* Isolated Open Anatomy 3D test route */
+.oa-page{min-height:100vh;background:#f2eee5;color:#25231f;font-family:Vazirmatn,system-ui,sans-serif;padding:24px;box-sizing:border-box}
+.oa-header{max-width:1400px;margin:0 auto 18px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.oa-kicker{font-size:12px;color:#77705f;letter-spacing:.08em}
+.oa-header h1{font-size:clamp(26px,4vw,42px);margin:2px 0;font-weight:700}
+.oa-header p{margin:0;color:#756e62;font-size:14px}
+.oa-back,.oa-source{color:#435738;text-decoration:none;font-size:13px}
+.oa-layout{max-width:1400px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.oa-view,.oa-panel{background:#fbf9f4;border:1px solid #ded8cc;border-radius:16px;overflow:hidden}
+.oa-toolbar{height:58px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e7e1d6}
+.oa-sex{display:flex;gap:6px}
+.oa-sex button,.oa-reset{border:1px solid #d9d2c5;background:#f6f2e9;color:#504a40;padding:8px 14px;border-radius:9px;font:inherit;font-size:13px}
+.oa-sex button.active{background:#4e6041;color:#fff;border-color:#4e6041}
+.oa-canvas{height:min(72vh,760px);min-height:430px;position:relative;touch-action:pan-y}
+.oa-canvas canvas{display:block;width:100%;height:100%;touch-action:none}
+.oa-status{position:absolute;z-index:2;top:12px;right:12px;max-width:75%;padding:7px 11px;border-radius:8px;background:#ffffffd9;color:#575044;font-size:12px;pointer-events:none}
+.oa-hint{padding:10px 14px;color:#77705f;font-size:12px;border-top:1px solid #e7e1d6}
+.oa-error{padding:10px 14px;color:#9b332b;font-size:13px}
+.oa-panel{padding:18px}
+.oa-panel h2{margin:0 0 8px;font-size:19px}
+.oa-panel>p{margin:0 0 14px;color:#746d61;font-size:12px;line-height:1.8}
+.oa-layers{display:grid;gap:7px}
+.oa-layers button{display:flex;align-items:center;gap:9px;width:100%;padding:10px;border:1px solid #e3ddd1;border-radius:9px;background:#f8f5ee;color:#514b41;text-align:right;font:inherit;font-size:13px}
+.oa-layers button.on{border-color:#9aa88a;background:#eef1e8}
+.oa-dot{width:9px;height:9px;border-radius:50%;background:#b8b1a4}
+.oa-layers button.on .oa-dot{background:#536b42}
+.oa-state{margin-right:auto;color:#81796d;font-size:11px}
+.oa-selection{margin-top:18px;padding:13px;border-radius:10px;background:#f0ece3;min-height:94px}
+.oa-selection h3{margin:0 0 9px;font-size:13px}
+.oa-selection strong,.oa-selection small{display:block}
+.oa-selection strong{font-size:15px}
+.oa-selection small,.oa-selection>span{font-size:12px;color:#756e62}
+.oa-credit{margin:16px 0 12px;padding-top:12px;border-top:1px solid #e5dfd4;color:#81796d;font-size:10px;line-height:1.8}
+@media(max-width:850px){.oa-page{padding:12px}.oa-layout{grid-template-columns:1fr}.oa-canvas{height:58vh;min-height:360px}.oa-header{align-items:flex-start}.oa-header p{max-width:250px}.oa-back{white-space:nowrap;font-size:11px}}
