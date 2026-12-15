@@ -101,7 +101,7 @@ function nodeNameKeys(value) {
   if (side) {
     const word = side[1] ? (side[1].toLowerCase() === 'l' ? 'left' : 'right') : side[2].toLowerCase()
     variants.add(raw.replace(/(?:[._\s-](?:l|r)|\((?:left|right)\))$/i, '') + ' ' + word)
-    variants.add(raw.replace(/(?:[._\\s-](?:l|r)|\\((?:left|right)\\))$/i, '') + ' (' + word + ')')
+    variants.add(raw.replace(/(?:[._\s-](?:l|r)|\((?:left|right)\))$/i, '') + ' (' + word + ')')
   }
   const keys = new Set()
   for (const variant of variants) {
