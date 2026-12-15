@@ -163,7 +163,7 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
   // Restrict the manifest before building the file list so unrelated GLBs
   // are not downloaded.
   const sourceOrgans = manifest.organs.filter((organ) =>
-    (organ.system === 'skeletal' || organ.system === 'muscular' || organ.system === 'articular' || organ.system === 'regional') &&
+    (organ.system === 'skeletal' || organ.system === 'muscular' || organ.system === 'articular' || organ.system === 'regional' || organ.system === 'nervous') &&
     !FASCIA.test(organ.name_en || '') && !MISLEADING_SURFACE_SHEETS.test(organ.name_en || '') &&
     !(organ.path || []).some((part) => part === 'Muscular insertions' || part === 'Fascia' || part === 'Superficial muscles')
   )
