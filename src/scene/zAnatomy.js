@@ -145,7 +145,17 @@ function conceptNames(organ) {
     .replace(/^(left|right|bilateral)\s+/i, '')
     .replace(/\s+(left|right)$/i, '')
     .trim()
-  return new Set([full, base])
+  const concepts = new Set([full, base])
+  // Preserve the source hierarchy as searchable group selections. In
+  // particular, the spinal cord is represented by its named internal
+  // structures and roots, while spinal/cranial nerve branches remain
+  // independently selectable as well as selectable by their parent group.
+  const path = new Set(organ.path || [])
+  if (path.has('Spinal cord')) concepts.add('spinal cord')
+  if (path.has('Spinal nerves')) concepts.add('spinal nerves')
+  if (path.has('Cranial nerves')) concepts.add('cranial nerves')
+  if (path.has('Peripheral nervous system')) concepts.add('peripheral nervous system')
+  return concepts
 }
 
 /** Convert all Anatria male GLBs into the atlas renderer's existing packed format. */
