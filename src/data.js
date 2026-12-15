@@ -19,6 +19,10 @@ export const SYSTEMS = [
     blurb: 'رگ‌هایی با فشار کمتر که خون را به قلب بازمی‌گردانند؛ دریچه‌های یک‌طرفه و انقباض ماهیچه‌های اطراف به حرکت خون در آن‌ها کمک می‌کند.' },
   { id: 'nervous', name: 'Nervous system', latin: 'Systema nervosum', color: '#d9b45f', icon: 'nerve',
     blurb: 'مغز، نخاع و عصب‌ها شبکهٔ ارتباطی بدن را می‌سازند و پیام‌های مربوط به حس، حرکت، اندیشه و تنظیم فعالیت‌های خودکار را منتقل می‌کنند.' },
+  { id: 'spinal_cord', name: 'Spinal cord', latin: 'Medulla spinalis', color: '#d6a85b', icon: 'nerve',
+    blurb: 'نخاع درون کانال مهره‌ای امتداد دارد و مسیر اصلی ارتباط مغز با اعصاب نخاعی است.' },
+  { id: 'peripheral_nerves', name: 'Peripheral nerves', latin: 'Nervi peripherici', color: '#e5a04d', icon: 'nerve',
+    blurb: 'اعصاب محیطی از مغز و نخاع منشعب می‌شوند و پیام‌های حسی و حرکتی را به اندام‌ها می‌رسانند.' },
   { id: 'respiratory', name: 'Respiratory', latin: 'Systema respiratorium', color: '#c08a93', icon: 'lungs',
     blurb: 'راه‌های هوایی به ریه‌ها می‌رسند؛ در سطح گستردهٔ حبابچه‌های ریز ریوی، با هر دم‌وبازدم اکسیژن وارد خون و دی‌اکسیدکربن از آن خارج می‌شود.' },
   { id: 'digestive', name: 'Digestive', latin: 'Systema digestorium', color: '#bb9068', icon: 'gut',
@@ -49,7 +53,7 @@ export const SYSTEM_BY_ID = Object.fromEntries(SYSTEMS.map((s) => [s.id, s]))
 
 // Muscles hide the organs, so they start switched off.
 export const DEFAULT_VISIBLE = [
-  'skeletal', 'cardiac', 'arterial', 'venous', 'nervous', 'respiratory', 'digestive',
+  'skeletal', 'cardiac', 'arterial', 'venous', 'nervous', 'spinal_cord', 'peripheral_nerves', 'respiratory', 'digestive',
   'urinary', 'sensory', 'endocrine', 'lymphatic', 'connective', 'skin',
 ]
 
@@ -93,7 +97,7 @@ export const QUIZ = [
   { title: 'Spleen', concepts: ['spleen'], system: 'lymphatic', hint: 'Tucked under the left ribs, behind the stomach.' },
   { title: 'Trachea', concepts: ['trachea'], system: 'respiratory', hint: 'The windpipe, running down the front of the neck.' },
   { title: 'Aorta', concepts: ['aorta'], system: 'arterial', hint: 'The body’s largest artery, arching out of the heart.' },
-  { title: 'Spinal cord', concepts: ['spinal cord'], system: 'nervous', hint: 'Runs inside the vertebral column.' },
+  { title: 'Spinal cord', concepts: ['spinal cord'], system: 'spinal_cord', hint: 'Runs inside the vertebral column.' },
   { title: 'Brain', concepts: ['brain'], system: 'nervous', hint: 'Inside the skull.' },
 ]
 
