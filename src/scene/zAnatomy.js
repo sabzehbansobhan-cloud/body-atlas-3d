@@ -72,7 +72,10 @@ function systemOf(organ) {
       if (VENOUS.test(name)) return 'venous'
       if (CARDIAC.test(name)) return 'cardiac'
       return 'arterial'
-    case 'nervous': return SENSORY.test(name) ? 'sensory' : 'nervous'
+    case 'nervous':
+      if ((organ.path || []).includes('Spinal cord')) return 'spinal_cord'
+      if ((organ.path || []).includes('Peripheral nervous system')) return 'peripheral_nerves'
+      return SENSORY.test(name) ? 'sensory' : 'nervous'
     case 'respiratory': return 'respiratory'
     case 'digestive': return 'digestive'
     case 'renal': return 'urinary'
@@ -196,6 +199,96 @@ function conceptNames(organ) {
   return concepts
 }
 
+
+function createSpinalCordGeometry() {
+  // BodyParts3D / Anatria use metres, with the head at +Y and the back at -Z.
+  // This centreline follows the existing vertebral canal from the cervicomedullary
+  // junction to the L1/L2 conus; the source GLB has canal tracts and cauda equina,
+  // but no continuous external spinal-cord surface.
+  const points = [
+    [0, 1.545, -0.047],
+    [0, 1.515, -0.049],
+    [0, 1.485, -0.052],
+    [0, 1.455, -0.056],
+    [0, 1.425, -0.061],
+    [0, 1.390, -0.067],
+    [0, 1.350, -0.071],
+    [0, 1.310, -0.072],
+    [0, 1.270, -0.069],
+    [0, 1.230, -0.061],
+    [0, 1.190, -0.052],
+    [0, 1.150, -0.045],
+    [0, 1.115, -0.041],
+  ].map(([x, y, z]) => new THREE.Vector3(x, y, z))
+  const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal')
+  const longitudinal = 144
+  const radial = 20
+  const positions = []
+  const indices = []
+
+  for (let i = 0; i <= longitudinal; i++) {
+    const t = i / longitudinal
+    const centre = curve.getPointAt(t)
+    const tangent = curve.getTangentAt(t).normalize()
+    const reference = Math.abs(tangent.y) > 0.92
+      ? new THREE.Vector3(1, 0, 0)
+      : new THREE.Vector3(0, 1, 0)
+    const normal = new THREE.Vector3().crossVectors(tangent, reference).normalize()
+    const binormal = new THREE.Vector3().crossVectors(tangent, normal).normalize()
+
+    const cervical = Math.exp(-Math.pow((t - 0.18) / 0.13, 2))
+    const lumbar = Math.exp(-Math.pow((t - 0.73) / 0.16, 2))
+    const startTaper = Math.min(1, 0.35 + t / 0.055)
+    const endTaper = Math.min(1, 0.12 + (1 - t) / 0.11)
+    const radius = (0.0045 + 0.0012 * cervical + 0.0008 * lumbar) *
+      Math.min(startTaper, endTaper)
+
+    for (let j = 0; j < radial; j++) {
+      const angle = (j / radial) * Math.PI * 2
+      const p = centre.clone()
+        .addScaledVector(normal, Math.cos(angle) * radius)
+        .addScaledVector(binormal, Math.sin(angle) * radius)
+      positions.push(p.x, p.y, p.z)
+    }
+  }
+
+  for (let i = 0; i < longitudinal; i++) {
+    for (let j = 0; j < radial; j++) {
+      const a = i * radial + j
+      const b = i * radial + (j + 1) % radial
+      const c = (i + 1) * radial + j
+      const d = (i + 1) * radial + (j + 1) % radial
+      indices.push(a, b, c, b, d, c)
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  geometry.computeBoundingBox()
+  return geometry
+}
+
+function thickenPeripheralNerve(geometry) {
+  if (!geometry.attributes.normal) geometry.computeVertexNormals()
+  const position = geometry.attributes.position
+  const normal = geometry.attributes.normal
+  // A small 0.45 mm outward offset improves full-body readability without
+  // stretching the anatomical course or changing nerve attachment locations.
+  const offset = 0.00045
+  for (let i = 0; i < position.count; i++) {
+    position.setXYZ(
+      i,
+      position.getX(i) + normal.getX(i) * offset,
+      position.getY(i) + normal.getY(i) * offset,
+      position.getZ(i) + normal.getZ(i) * offset
+    )
+  }
+  position.needsUpdate = true
+  geometry.computeVertexNormals()
+}
+
 /** Convert all Anatria male GLBs into the atlas renderer's existing packed format. */
 export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
   const manifestResponse = await fetch(BASE + 'manifest.json', { signal })
@@ -312,6 +405,7 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
           }
           geometry.computeVertexNormals()
         } else if (!geometry.attributes.normal) geometry.computeVertexNormals()
+        if (system === 'peripheral_nerves') thickenPeripheralNerve(geometry)
         const packed = packGeometry(geometry, organ.organ_id, partName(organ), system, chunkIndex, serial++)
         if (!packed) continue
         packed.part._buffer = packed.buffer
@@ -373,6 +467,23 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
     onProgress((fileIndex + 1) / files.length)
   }
 
+  // Add the external spinal-cord body: the source GLB provides the central canal,
+  // spinal tracts, roots and cauda equina, but not a continuous cord surface.
+  const cordChunkIndex = chunks.length
+  const cord = packGeometry(
+    createSpinalCordGeometry(),
+    'spinal-cord-main',
+    'Spinal cord',
+    'spinal_cord',
+    cordChunkIndex,
+    serial++
+  )
+  if (!cord) throw new Error('The spinal cord surface could not be generated.')
+  parts.push(cord.part)
+  chunks.push({ buffer: cord.buffer, bytes: cord.buffer.byteLength })
+  if (!conceptMap.has('spinal cord')) conceptMap.set('spinal cord', new Set())
+  conceptMap.get('spinal cord').add(cord.part.id)
+
   const concepts = [...conceptMap].map(([name, elements]) => ({ name, elements: [...elements] }))
   if (!parts.length) throw new Error('No anatomical structures were found in the Anatria male GLB files.')
   if (mappedOrgans < manifest.organs.length) {
@@ -385,6 +496,9 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       mappedOrgans, manifestOrgans: manifest.organs.length, files: files.length,
       nervousManifest: sourceOrgans.filter((organ) => organ.system === 'nervous').length,
       nervousNodesMatched, nervousMeshesPacked,
+      peripheralNerveParts: parts.filter((part) => part.system === 'peripheral_nerves').length,
+      spinalCordParts: parts.filter((part) => part.system === 'spinal_cord').length,
+      syntheticSpinalCord: true,
     },
   }
 }
