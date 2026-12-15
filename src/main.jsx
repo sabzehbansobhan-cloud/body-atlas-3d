@@ -1,11 +1,14 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
+import OpenAnatomyPreview from './OpenAnatomyPreview.jsx'
 import './styles.css'
+
+const Root = window.location.pathname.includes('/open-anatomy-preview') ? OpenAnatomyPreview : App
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    <Root />
   </StrictMode>,
 )
 
