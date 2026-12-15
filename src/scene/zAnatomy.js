@@ -88,6 +88,44 @@ function partName(organ) {
   return String(organ.name_en || organ.organ_id || 'Unnamed structure').replace(/\s+/g, ' ').trim()
 }
 
+function nodeNameKeys(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return []
+  const variants = new Set([raw])
+  // Anatria's manifest uses ".l"/".r" node suffixes, while some GLB
+  // exporters preserve "(left)"/"(right)" in the actual node name.
+  const side = raw.match(/(?:[._\\s-](l|r)|\\((left|right)\\))$/i)
+  if (side) {
+    const word = side[1] ? (side[1].toLowerCase() === 'l' ? 'left' : 'right') : side[2].toLowerCase()
+    variants.add(raw.replace(/(?:[._\\s-](?:l|r)|\\((?:left|right)\\))$/i, '') + ' ' + word)
+    variants.add(raw.replace(/(?:[._\\s-](?:l|r)|\\((?:left|right)\\))$/i, '') + ' (' + word + ')')
+  }
+  const keys = new Set()
+  for (const variant of variants) {
+    keys.add(variant)
+    keys.add(THREE.PropertyBinding.sanitizeNodeName(variant))
+    keys.add(variant.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''))
+  }
+  return [...keys].filter(Boolean)
+}
+
+function indexNodeName(nodes, name, object) {
+  for (const key of nodeNameKeys(name)) {
+    if (!nodes.has(key)) nodes.set(key, object)
+    else if (nodes.get(key) !== object) nodes.set(key, null)
+  }
+}
+
+function findOrganNode(nodes, organ) {
+  for (const name of [organ.node, organ.name_en, organ.organ_id]) {
+    for (const key of nodeNameKeys(name)) {
+      const match = nodes.get(key)
+      if (match) return match
+    }
+  }
+  return null
+}
+
 function packGeometry(geometry, id, name, system, chunkIndex, serial) {
   const position = geometry.attributes.position
   const normal = geometry.attributes.normal
@@ -197,6 +235,8 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
   let serial = 0
   let triangles = 0
   let mappedOrgans = 0
+  let nervousNodesMatched = 0
+  let nervousMeshesPacked = 0
 
   for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
@@ -212,21 +252,17 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
     gltf.scene.updateMatrixWorld(true)
     const nodes = new Map()
     gltf.scene.traverse((object) => {
-      if (!object.name) return
-      nodes.set(object.name, object)
-      nodes.set(THREE.PropertyBinding.sanitizeNodeName(object.name), object)
-      if (object.userData?.name) {
-        nodes.set(object.userData.name, object)
-        nodes.set(THREE.PropertyBinding.sanitizeNodeName(object.userData.name), object)
-      }
+      if (object.name) indexNodeName(nodes, object.name, object)
+      if (object.userData?.name) indexNodeName(nodes, object.userData.name, object)
     })
 
     const chunkIndex = chunks.length
     const chunkParts = []
     for (const organ of organsByFile.get(file) || []) {
-      const node = nodes.get(organ.node) || nodes.get(THREE.PropertyBinding.sanitizeNodeName(organ.node))
+      const node = findOrganNode(nodes, organ)
       if (!node) continue
       const system = systemOf(organ)
+      if (system === 'nervous') nervousNodesMatched++
       if (!system) continue
 
       // Use the anatomically clean right-side source as the reference for
@@ -283,6 +319,7 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
         parts.push(packed.part)
         triangles += packed.part.indexCount / 3
         mappedOrgans++
+        if (system === 'nervous') nervousMeshesPacked++
 
         const names = conceptNames(organ)
         const full = partName(organ).toLowerCase()
@@ -344,6 +381,10 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
   return {
     source: 'Anatria 3D · Z-Anatomy / BodyParts3D · CC BY-SA 4.0',
     parts, concepts, chunks, triangles,
-    stats: { mappedOrgans, manifestOrgans: manifest.organs.length, files: files.length },
+    stats: {
+      mappedOrgans, manifestOrgans: manifest.organs.length, files: files.length,
+      nervousManifest: sourceOrgans.filter((organ) => organ.system === 'nervous').length,
+      nervousNodesMatched, nervousMeshesPacked,
+    },
   }
 }
