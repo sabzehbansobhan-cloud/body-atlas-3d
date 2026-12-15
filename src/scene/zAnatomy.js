@@ -97,17 +97,17 @@ function nodeNameKeys(value) {
   const variants = new Set([raw])
   // Anatria's manifest uses ".l"/".r" node suffixes, while some GLB
   // exporters preserve "(left)"/"(right)" in the actual node name.
-  const side = raw.match(/(?:[._\\s-](l|r)|\\((left|right)\\))$/i)
+  const side = raw.match(/(?:[._\s-](l|r)|\((left|right)\))$/i)
   if (side) {
     const word = side[1] ? (side[1].toLowerCase() === 'l' ? 'left' : 'right') : side[2].toLowerCase()
-    variants.add(raw.replace(/(?:[._\\s-](?:l|r)|\\((?:left|right)\\))$/i, '') + ' ' + word)
+    variants.add(raw.replace(/(?:[._\s-](?:l|r)|\((?:left|right)\))$/i, '') + ' ' + word)
     variants.add(raw.replace(/(?:[._\\s-](?:l|r)|\\((?:left|right)\\))$/i, '') + ' (' + word + ')')
   }
   const keys = new Set()
   for (const variant of variants) {
     keys.add(variant)
     keys.add(THREE.PropertyBinding.sanitizeNodeName(variant))
-    keys.add(variant.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''))
+    keys.add(variant.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, ''))
   }
   return [...keys].filter(Boolean)
 }
@@ -127,6 +127,17 @@ function findOrganNode(nodes, organ) {
     }
   }
   return null
+}
+
+function reverseTriangleWinding(geometry) {
+  const index = geometry.index
+  if (!index) return
+  for (let i = 0; i + 2 < index.count; i += 3) {
+    const b = index.getX(i + 1)
+    index.setX(i + 1, index.getX(i + 2))
+    index.setX(i + 2, b)
+  }
+  index.needsUpdate = true
 }
 
 function packGeometry(geometry, id, name, system, chunkIndex, serial) {
@@ -330,6 +341,8 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
   let mappedOrgans = 0
   let nervousNodesMatched = 0
   let nervousMeshesPacked = 0
+  let peripheralNerveMeshesPacked = 0
+  let spinalCordMeshesPacked = 0
 
   for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
@@ -355,7 +368,7 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       const node = findOrganNode(nodes, organ)
       if (!node) continue
       const system = systemOf(organ)
-      if (system === 'nervous') nervousNodesMatched++
+      if (['nervous', 'spinal_cord', 'peripheral_nerves', 'sensory'].includes(system)) nervousNodesMatched++
       if (!system) continue
 
       // Use the anatomically clean right-side source as the reference for
@@ -391,6 +404,14 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
       for (const mesh of meshes) {
         const geometry = mesh.geometry.clone()
         geometry.applyMatrix4(mesh.matrixWorld)
+        // Baking a reflected GLTF node transform into vertices removes the
+        // renderer's negative-determinant front-face correction. Restore the
+        // triangle winding for nervous structures or their surfaces disappear.
+        if (mesh.matrixWorld.determinant() < 0 &&
+            ['nervous', 'spinal_cord', 'peripheral_nerves', 'sensory'].includes(system)) {
+          reverseTriangleWinding(geometry)
+          geometry.computeVertexNormals()
+        }
         if (mirroredFromRight) {
           // Reflect the clean right-side reference into the anatomical left (+X).
           geometry.scale(-1, 1, 1)
@@ -413,7 +434,9 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
         parts.push(packed.part)
         triangles += packed.part.indexCount / 3
         mappedOrgans++
-        if (system === 'nervous') nervousMeshesPacked++
+        if (['nervous', 'spinal_cord', 'peripheral_nerves', 'sensory'].includes(system)) nervousMeshesPacked++
+        if (system === 'peripheral_nerves') peripheralNerveMeshesPacked++
+        if (system === 'spinal_cord') spinalCordMeshesPacked++
 
         const names = conceptNames(organ)
         const full = partName(organ).toLowerCase()
@@ -495,7 +518,7 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
     stats: {
       mappedOrgans, manifestOrgans: manifest.organs.length, files: files.length,
       nervousManifest: sourceOrgans.filter((organ) => organ.system === 'nervous').length,
-      nervousNodesMatched, nervousMeshesPacked,
+      nervousNodesMatched, nervousMeshesPacked, peripheralNerveMeshesPacked, spinalCordMeshesPacked,
       peripheralNerveParts: parts.filter((part) => part.system === 'peripheral_nerves').length,
       spinalCordParts: parts.filter((part) => part.system === 'spinal_cord').length,
       syntheticSpinalCord: true,
