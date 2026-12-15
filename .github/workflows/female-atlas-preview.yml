@@ -27,7 +27,7 @@ jobs:
 
       - name: Install Female Atlas dependencies
         working-directory: female-atlas
-        run: npm ci
+        run: npm install --no-audit --no-fund
 
       - name: Build Female Atlas
         working-directory: female-atlas
