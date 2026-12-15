@@ -82,6 +82,15 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     onProgress: (fraction) => onProgress(0.16 + fraction * 0.84),
   })
 
+  // Do not silently publish a brain-only nervous system if the nerve GLB
+  // stops matching its manifest or the generated cord surface is missing.
+  if (anatria.stats.peripheralNerveMeshesPacked < 200) {
+    throw new Error('The Anatria peripheral nerve meshes did not load completely.')
+  }
+  if (anatria.stats.spinalCordMeshesPacked < 30 || !anatria.stats.syntheticSpinalCord) {
+    throw new Error('The spinal cord geometry is incomplete.')
+  }
+
   const selected = anatria.parts.filter((part) =>
     ANATRIA_SYSTEMS.has(part.system) &&
     // Avoid duplicate skull and upper-cervical bones from Z-Anatomy.
