@@ -37,8 +37,13 @@ function muscleKey(name) {
     .sort()
     .join(' ')
 }
-function isBodyPartsHeadSkeleton(part) {
-  return part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || '')
+function isBodyPartsHeadSkeleton(part, skullElements) {
+  // Preserve every element explicitly assigned to the source atlas's skull
+  // concept, including facial bones whose names do not contain the word "bone".
+  return part.system === 'skeletal' && (
+    skullElements.has(part.id) ||
+    (part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || ''))
+  )
 }
 
 export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
@@ -50,12 +55,15 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   }
 
   onProgress(0.08)
-  // Keep the skull and upper neck from BodyParts3D. The pelvic ring
-  // (hip bones, sacrum and coccyx) is supplied by Anatria so it stays in the
-  // same source geometry frame as the surrounding Anatria muscle meshes.
+  // Keep the complete source skull group from BodyParts3D, including facial
+  // bones such as both maxillae and the mandible. The pelvic ring (hip bones,
+  // sacrum and coccyx) is supplied by Anatria so it stays in the same source
+  // geometry frame as the surrounding Anatria muscle meshes.
+  const skullConcept = base.concepts.find((concept) => String(concept.name).toLowerCase() === 'skull')
+  const skullElements = new Set(skullConcept?.elements || [])
   const bodyParts = base.parts
     .filter((part) => part.id !== 'FJ2814' && part.id !== 'FJ2810')
-    .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part) || isBodyPartsHeadMuscle(part))
+    .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part, skullElements) || isBodyPartsHeadMuscle(part))
     .filter((part) => !(/^(hip bone \((left|right)\)|sacrum|coccyx)$/i.test(part.name || '')))
   // BodyParts3D supplies the skull-registered eye and upper-neck muscles;
   // expose these in the deep-muscle control instead of leaving them in the
