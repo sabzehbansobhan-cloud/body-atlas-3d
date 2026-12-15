@@ -93,7 +93,7 @@ export default function OpenAnatomyPreview() {
       renderer.render(scene, camera)
     }
     animate()
-    engineRef.current = { scene, controls }
+    engineRef.current = { scene, controls, modelRoot: null }
 
     const load = async () => {
       try {
@@ -110,6 +110,7 @@ export default function OpenAnatomyPreview() {
         if (disposed) { gltf.scene.traverse(o => { if (o.geometry) o.geometry.dispose() }); return }
         modelRoot = gltf.scene
         scene.add(modelRoot)
+        if (engineRef.current) engineRef.current.modelRoot = modelRoot
         for (const [system, visible] of Object.entries(layers)) {
           const group = modelRoot.getObjectByName(system)
           if (group) group.visible = visible
@@ -147,7 +148,7 @@ export default function OpenAnatomyPreview() {
 
   useEffect(() => {
     const scene = engineRef.current?.scene
-    const model = scene?.children.find(child => child !== scene.children[0] && child.type === 'Group')
+    const model = engineRef.current?.modelRoot
     if (!model) return
     for (const [system, visible] of Object.entries(layers)) {
       const group = model.getObjectByName(system)
