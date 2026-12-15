@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: body-atlas-publish
+  group: body-atlas-gh-pages
   cancel-in-progress: true
 
 jobs:
