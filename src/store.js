@@ -132,6 +132,17 @@ function keep(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch {}
 }
 
+// Keep the female model's defaults unchanged; show all male muscle layers initially.
+function defaultVisibleForBody(body) {
+  const visible = new Set(DEFAULT_VISIBLE)
+  if (body === 'male') {
+    visible.add('muscular')
+    visible.add('muscular_superficial')
+    visible.add('muscular_deep')
+  }
+  return visible
+}
+
 // Labels pinned the first time the label tool is switched on with nothing pinned yet.
 const DEFAULT_PINS = ['skull', 'heart', 'right lung', 'liver', 'stomach', 'right kidney', 'urinary bladder', 'femur']
   .map((name) => ({ key: `concept:${name}`, kind: 'concept', ref: name, label: pretty(name) }))
@@ -179,7 +190,7 @@ export const useAtlas = create((set, get) => ({
   ready: false,
   body: initialBody(), // 'male' | 'female', see bodies.js
 
-  visible: new Set(DEFAULT_VISIBLE),
+  visible: defaultVisibleForBody(initialBody()),
   focusSystem: null,
   // { kind: 'part' | 'concept' | 'featured' | 'organ', name, partIds, system, featured?, organKey? }
   selection: null,
@@ -232,7 +243,7 @@ export const useAtlas = create((set, get) => ({
     } catch {}
     set((s) => ({
       body, status: 'loading', ready: false, progress: 0, error: null,
-      visible: new Set(DEFAULT_VISIBLE), focusSystem: null, region: null, selection: null, organPhase: null, structureId: null,
+      visible: defaultVisibleForBody(body), focusSystem: null, region: null, selection: null, organPhase: null, structureId: null,
       organError: null, isolate: false, explode: false, quiz: null, hover: null, layerOpacity: {},
       revealAt: MOTION.reveal.quick, camera: { type: 'home', n: s.camera.n + 1 },
     }))
@@ -279,7 +290,7 @@ export const useAtlas = create((set, get) => ({
 
   showAll: () => {
     release()
-    set((s) => ({ visible: new Set(DEFAULT_VISIBLE), focusSystem: null, region: null, selection: null, organPhase: null,
+    set((s) => ({ visible: defaultVisibleForBody(s.body), focusSystem: null, region: null, selection: null, organPhase: null,
       structureId: null, isolate: false, quiz: null, revealAt: MOTION.reveal.quick, camera: { type: 'home', n: s.camera.n + 1 } }))
   },
 
