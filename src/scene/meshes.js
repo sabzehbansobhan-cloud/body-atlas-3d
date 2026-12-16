@@ -97,7 +97,15 @@ function createBatches(atlas) {
 
 function buildPart(buffer, p, bodyId) {
   const g = new THREE.BufferGeometry()
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buffer, p.positions, p.vertexCount * 3), 3))
+  const positions = new Float32Array(buffer, p.positions, p.vertexCount * 3)
+  if (p.translation) {
+    for (let i = 0; i < positions.length; i += 3) {
+      positions[i] += p.translation[0] || 0
+      positions[i + 1] += p.translation[1] || 0
+      positions[i + 2] += p.translation[2] || 0
+    }
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(positions, 3))
   g.setAttribute('normal', new THREE.BufferAttribute(new Int16Array(buffer, p.normals, p.vertexCount * 3), 3, true))
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(buffer, p.indices, p.indexCount), 1))
   g.computeBoundingSphere()
