@@ -172,6 +172,18 @@ function focusOn(set, get, selection, extra = {}) {
   schedule([[MOTION.fly.at, () => get().cameraCommand('selection')]])
 }
 
+function defaultVisibleForBody(body) {
+  const visible = new Set(DEFAULT_VISIBLE)
+  // The male reference opens with both muscle layers visible.
+  // Keep the female reference's existing default presentation unchanged.
+  if (body === 'male') {
+    visible.add('muscular')
+    visible.add('muscular_superficial')
+    visible.add('muscular_deep')
+  }
+  return visible
+}
+
 export const useAtlas = create((set, get) => ({
   status: 'loading',
   progress: 0,
@@ -179,7 +191,7 @@ export const useAtlas = create((set, get) => ({
   ready: false,
   body: initialBody(), // 'male' | 'female', see bodies.js
 
-  visible: new Set(DEFAULT_VISIBLE),
+  visible: defaultVisibleForBody(initialBody()),
   focusSystem: null,
   // { kind: 'part' | 'concept' | 'featured' | 'organ', name, partIds, system, featured?, organKey? }
   selection: null,
@@ -232,7 +244,7 @@ export const useAtlas = create((set, get) => ({
     } catch {}
     set((s) => ({
       body, status: 'loading', ready: false, progress: 0, error: null,
-      visible: new Set(DEFAULT_VISIBLE), focusSystem: null, region: null, selection: null, organPhase: null, structureId: null,
+      visible: defaultVisibleForBody(body), focusSystem: null, region: null, selection: null, organPhase: null, structureId: null,
       organError: null, isolate: false, explode: false, quiz: null, hover: null, layerOpacity: {},
       revealAt: MOTION.reveal.quick, camera: { type: 'home', n: s.camera.n + 1 },
     }))
@@ -279,7 +291,7 @@ export const useAtlas = create((set, get) => ({
 
   showAll: () => {
     release()
-    set((s) => ({ visible: new Set(DEFAULT_VISIBLE), focusSystem: null, region: null, selection: null, organPhase: null,
+    set((s) => ({ visible: defaultVisibleForBody(s.body), focusSystem: null, region: null, selection: null, organPhase: null,
       structureId: null, isolate: false, quiz: null, revealAt: MOTION.reveal.quick, camera: { type: 'home', n: s.camera.n + 1 } }))
   },
 

@@ -9,8 +9,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: body-atlas-publish
-  cancel-in-progress: true
+  group: body-atlas-gh-pages
+  cancel-in-progress: false
 
 jobs:
   build-and-publish:
