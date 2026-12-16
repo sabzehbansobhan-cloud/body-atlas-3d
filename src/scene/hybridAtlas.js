@@ -50,6 +50,19 @@ function isBodyPartsBrain(part, brainElements) {
   return brainElements.has(part.id)
 }
 
+// Translate the cranial assembly as one rigid group; cervical vertebrae and
+// spinal dura remain fixed. Positive Z is anterior in this atlas.
+const HEAD_FORWARD_SHIFT = 0.02
+function moveHeadPartForward(part) {
+  const dz = HEAD_FORWARD_SHIFT
+  part.translation = [0, 0, dz]
+  part.bounds = [
+    [part.bounds[0][0], part.bounds[0][1], part.bounds[0][2] + dz],
+    [part.bounds[1][0], part.bounds[1][1], part.bounds[1][2] + dz],
+  ]
+  return part
+}
+
 export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   const response = await fetch(BODIES.male.atlas, { signal })
   if (!response.ok) throw new Error('The BodyParts3D reference atlas could not be downloaded.')
@@ -71,6 +84,11 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     .filter((part) => part.id !== 'FJ2814' && part.id !== 'FJ2810')
     .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part, skullElements) || isBodyPartsHeadMuscle(part) || isBodyPartsBrain(part, brainElements))
     .filter((part) => !(/^(hip bone \((left|right)\)|sacrum|coccyx)$/i.test(part.name || '')))
+  for (const part of bodyParts) {
+    if (isBodyPartsHeadSkeleton(part, skullElements) ||
+        isBodyPartsBrain(part, brainElements) ||
+        isBodyPartsHeadMuscle(part)) moveHeadPartForward(part)
+  }
   // BodyParts3D supplies the skull-registered eye and upper-neck muscles;
   // expose these in the deep-muscle control instead of leaving them in the
   // legacy generic “muscular” system.
@@ -101,6 +119,10 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     !(part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || '')) &&
     !(isAnatriaDeepHeadMuscle(part) && bodyHeadMuscleKeys.has(muscleKey(part.name)))
   )
+  for (const part of selected) {
+    if ((part.system === 'muscular_superficial' || part.system === 'muscular_deep' || part.system === 'sensory') &&
+        part.bounds?.[0]?.[1] > 1.48) moveHeadPartForward(part)
+  }
   const usedOldChunks = [...new Set(selected.map((part) => part.chunk))].sort((a, b) => a - b)
   const chunkMap = new Map(usedOldChunks.map((oldIndex, newIndex) => [oldIndex, newIndex]))
   const anatriaChunks = usedOldChunks.map((oldIndex) => anatria.chunks[oldIndex])
