@@ -21,8 +21,25 @@ const HEAD_SKELETAL = /bone|tooth|gingiva|atlas|axis|vertebra|intervertebral dis
 function isBodyPartsHeadMuscle(part) {
   return part.system === 'muscular' && part.bounds?.[0]?.[1] > 1.48
 }
+
+// Apply the cranial registration shift to every mesh whose anatomical bounds
+// are predominantly inside the head, regardless of its selectable system.
+// This includes ocular contents/ligaments and cranial vessels, not only bones
+// and muscles. The center threshold avoids translating neck structures that
+// merely reach the base of the skull.
+function isHeadRegionPart(part) {
+  const bounds = part.bounds
+  if (!bounds?.[0] || !bounds?.[1]) return false
+  const centerY = (bounds[0][1] + bounds[1][1]) / 2
+  return centerY > 1.48
+}
 function isAnatriaDeepHeadMuscle(part) {
   return part.system === 'muscular_deep' && part.bounds?.[0]?.[1] > 1.48
+}
+function isAnatriaNasalCartilage(part) {
+  // systemOf() classifies cartilage as connective before checking the source system,
+  // so detect nasal cartilage by its anatomical name, independent of the UI layer.
+  return /(?:nasal.*cartilage|cartilage.*nasal|alar cartilage)/i.test(part.name || '')
 }
 // Normalize muscle names across the two atlases (for example,
 // “Left rectus capitis posterior major” and
@@ -85,9 +102,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part, skullElements) || isBodyPartsHeadMuscle(part) || isBodyPartsBrain(part, brainElements))
     .filter((part) => !(/^(hip bone \((left|right)\)|sacrum|coccyx)$/i.test(part.name || '')))
   for (const part of bodyParts) {
-    if (isBodyPartsHeadSkeleton(part, skullElements) ||
-        isBodyPartsBrain(part, brainElements) ||
-        isBodyPartsHeadMuscle(part)) moveHeadPartForward(part)
+    if (isHeadRegionPart(part)) moveHeadPartForward(part)
   }
   // BodyParts3D supplies the skull-registered eye and upper-neck muscles;
   // expose these in the deep-muscle control instead of leaving them in the
@@ -117,11 +132,13 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     ANATRIA_SYSTEMS.has(part.system) &&
     // Avoid duplicate skull and upper-cervical bones from Z-Anatomy.
     !(part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || '')) &&
+    // These two posterior femoral cutaneous nerve meshes are visibly displaced
+    // outside the gluteal region in the source model; omit only these branches.
+    !(['nervous', 'peripheral_nerves', 'sensory'].includes(part.system) && /posterior femoral cutaneous nerve/i.test(part.name || '')) &&
     !(isAnatriaDeepHeadMuscle(part) && bodyHeadMuscleKeys.has(muscleKey(part.name)))
   )
   for (const part of selected) {
-    if ((part.system === 'muscular_superficial' || part.system === 'muscular_deep' || part.system === 'sensory') &&
-        part.bounds?.[0]?.[1] > 1.48) moveHeadPartForward(part)
+    if (isHeadRegionPart(part)) moveHeadPartForward(part)
   }
   const usedOldChunks = [...new Set(selected.map((part) => part.chunk))].sort((a, b) => a - b)
   const chunkMap = new Map(usedOldChunks.map((oldIndex, newIndex) => [oldIndex, newIndex]))
