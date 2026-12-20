@@ -120,11 +120,15 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     ANATRIA_SYSTEMS.has(part.system) &&
     // Avoid duplicate skull and upper-cervical bones from Z-Anatomy.
     !(part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || '')) &&
+    // These two posterior femoral cutaneous nerve meshes are visibly displaced
+    // outside the gluteal region in the source model; omit only these branches.
+    !(part.system === 'nervous' && /posterior femoral cutaneous nerve/i.test(part.name || '')) &&
     !(isAnatriaDeepHeadMuscle(part) && bodyHeadMuscleKeys.has(muscleKey(part.name)))
   )
   for (const part of selected) {
-    if ((part.system === 'muscular_superficial' || part.system === 'muscular_deep' || part.system === 'sensory' || isAnatriaNasalCartilage(part)) &&
-        part.bounds?.[0]?.[1] > 1.48) moveHeadPartForward(part)
+    if (isAnatriaNasalCartilage(part) ||
+        ((part.system === 'muscular_superficial' || part.system === 'muscular_deep' || part.system === 'sensory') &&
+          part.bounds?.[0]?.[1] > 1.48)) moveHeadPartForward(part)
   }
   const usedOldChunks = [...new Set(selected.map((part) => part.chunk))].sort((a, b) => a - b)
   const chunkMap = new Map(usedOldChunks.map((oldIndex, newIndex) => [oldIndex, newIndex]))
