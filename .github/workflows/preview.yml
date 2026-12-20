@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: body-atlas-gh-pages
+  group: body-atlas-female-organs-preview
   cancel-in-progress: false
 
 jobs:
