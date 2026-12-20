@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build isolated female organ preview data
+        run: node scripts/build-female-organs-preview.mjs
+
       - name: Build website
         run: npm run build
 
