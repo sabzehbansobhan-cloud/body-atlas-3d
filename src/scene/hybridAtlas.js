@@ -21,6 +21,18 @@ const HEAD_SKELETAL = /bone|tooth|gingiva|atlas|axis|vertebra|intervertebral dis
 function isBodyPartsHeadMuscle(part) {
   return part.system === 'muscular' && part.bounds?.[0]?.[1] > 1.48
 }
+
+// Apply the cranial registration shift to every mesh whose anatomical bounds
+// are predominantly inside the head, regardless of its selectable system.
+// This includes ocular contents/ligaments and cranial vessels, not only bones
+// and muscles. The center threshold avoids translating neck structures that
+// merely reach the base of the skull.
+function isHeadRegionPart(part) {
+  const bounds = part.bounds
+  if (!bounds?.[0] || !bounds?.[1]) return false
+  const centerY = (bounds[0][1] + bounds[1][1]) / 2
+  return centerY > 1.48
+}
 function isAnatriaDeepHeadMuscle(part) {
   return part.system === 'muscular_deep' && part.bounds?.[0]?.[1] > 1.48
 }
@@ -90,9 +102,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part, skullElements) || isBodyPartsHeadMuscle(part) || isBodyPartsBrain(part, brainElements))
     .filter((part) => !(/^(hip bone \((left|right)\)|sacrum|coccyx)$/i.test(part.name || '')))
   for (const part of bodyParts) {
-    if (isBodyPartsHeadSkeleton(part, skullElements) ||
-        isBodyPartsBrain(part, brainElements) ||
-        isBodyPartsHeadMuscle(part)) moveHeadPartForward(part)
+    if (isHeadRegionPart(part)) moveHeadPartForward(part)
   }
   // BodyParts3D supplies the skull-registered eye and upper-neck muscles;
   // expose these in the deep-muscle control instead of leaving them in the
@@ -128,9 +138,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     !(isAnatriaDeepHeadMuscle(part) && bodyHeadMuscleKeys.has(muscleKey(part.name)))
   )
   for (const part of selected) {
-    if (isAnatriaNasalCartilage(part) ||
-        ((part.system === 'muscular_superficial' || part.system === 'muscular_deep' || part.system === 'sensory') &&
-          part.bounds?.[0]?.[1] > 1.48)) moveHeadPartForward(part)
+    if (isHeadRegionPart(part)) moveHeadPartForward(part)
   }
   const usedOldChunks = [...new Set(selected.map((part) => part.chunk))].sort((a, b) => a - b)
   const chunkMap = new Map(usedOldChunks.map((oldIndex, newIndex) => [oldIndex, newIndex]))
