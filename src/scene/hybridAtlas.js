@@ -24,6 +24,9 @@ function isBodyPartsHeadMuscle(part) {
 function isAnatriaDeepHeadMuscle(part) {
   return part.system === 'muscular_deep' && part.bounds?.[0]?.[1] > 1.48
 }
+function isAnatriaNasalCartilage(part) {
+  return part.system === 'skeletal' && /(?:nasal.*cartilage|cartilage.*nasal|alar cartilage)/i.test(part.name || '')
+}
 // Normalize muscle names across the two atlases (for example,
 // “Left rectus capitis posterior major” and
 // “Rectus posterior major capitis muscle (left)”).
@@ -120,7 +123,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     !(isAnatriaDeepHeadMuscle(part) && bodyHeadMuscleKeys.has(muscleKey(part.name)))
   )
   for (const part of selected) {
-    if ((part.system === 'muscular_superficial' || part.system === 'muscular_deep' || part.system === 'sensory') &&
+    if ((part.system === 'muscular_superficial' || part.system === 'muscular_deep' || part.system === 'sensory' || isAnatriaNasalCartilage(part)) &&
         part.bounds?.[0]?.[1] > 1.48) moveHeadPartForward(part)
   }
   const usedOldChunks = [...new Set(selected.map((part) => part.chunk))].sort((a, b) => a - b)
