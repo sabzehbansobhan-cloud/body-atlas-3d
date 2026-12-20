@@ -25,7 +25,9 @@ function isAnatriaDeepHeadMuscle(part) {
   return part.system === 'muscular_deep' && part.bounds?.[0]?.[1] > 1.48
 }
 function isAnatriaNasalCartilage(part) {
-  return part.system === 'skeletal' && /(?:nasal.*cartilage|cartilage.*nasal|alar cartilage)/i.test(part.name || '')
+  // systemOf() classifies cartilage as connective before checking the source system,
+  // so detect nasal cartilage by its anatomical name, independent of the UI layer.
+  return /(?:nasal.*cartilage|cartilage.*nasal|alar cartilage)/i.test(part.name || '')
 }
 // Normalize muscle names across the two atlases (for example,
 // “Left rectus capitis posterior major” and
@@ -122,7 +124,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
     !(part.system === 'skeletal' && part.bounds?.[0]?.[1] > 1.48 && HEAD_SKELETAL.test(part.name || '')) &&
     // These two posterior femoral cutaneous nerve meshes are visibly displaced
     // outside the gluteal region in the source model; omit only these branches.
-    !(part.system === 'nervous' && /posterior femoral cutaneous nerve/i.test(part.name || '')) &&
+    !(['nervous', 'peripheral_nerves', 'sensory'].includes(part.system) && /posterior femoral cutaneous nerve/i.test(part.name || '')) &&
     !(isAnatriaDeepHeadMuscle(part) && bodyHeadMuscleKeys.has(muscleKey(part.name)))
   )
   for (const part of selected) {
