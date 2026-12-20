@@ -49,7 +49,9 @@ function Body() {
             onProgress: (fraction) => setProgress(fraction * 0.72),
           })
         } else {
-          const res = await fetch(BODIES[body].atlas, { signal: abort.signal })
+          const femaleOrgansPreview = body === 'female' && new URLSearchParams(location.search).get('female-organs-preview') === '1'
+          const atlasUrl = femaleOrgansPreview ? import.meta.env.BASE_URL + 'models/atlas-female-organs-preview.json' : BODIES[body].atlas
+          const res = await fetch(atlasUrl, { signal: abort.signal })
           if (!res.ok) throw new Error(`The ${BODIES[body].label.toLowerCase()} body couldn’t load.`)
           atlas = await res.json()
         }
