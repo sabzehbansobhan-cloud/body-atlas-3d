@@ -55,11 +55,13 @@ function Body() {
           const femaleOrgansPreview = body === 'female' && !femaleIntegratedPreview && !femaleHra110Preview && params.get('female-organs-preview') === '1'
           const upstreamCommit = '5bb5713aab18d7fe9380c3339eb09f173491ea06'
           const upstreamModels = 'https://raw.githubusercontent.com/slorksmo/Human-Atlas/' + upstreamCommit + '/public/models/'
-          const atlasUrl = femaleHra110Preview
-            ? upstreamModels + 'atlas-female.json'
-            : femaleOrgansPreview
-              ? import.meta.env.BASE_URL + 'models/atlas-female-organs-preview.json'
-              : BODIES[body].atlas
+          const atlasUrl = femaleIntegratedPreview
+            ? import.meta.env.BASE_URL + 'models/atlas-female-integrated-preview.json'
+            : femaleHra110Preview
+              ? upstreamModels + 'atlas-female.json'
+              : femaleOrgansPreview
+                ? import.meta.env.BASE_URL + 'models/atlas-female-organs-preview.json'
+                : BODIES[body].atlas
           const res = await fetch(atlasUrl, { signal: abort.signal })
           if (!res.ok) throw new Error(`The ${BODIES[body].label.toLowerCase()} body couldn’t load.`)
           atlas = await res.json()
