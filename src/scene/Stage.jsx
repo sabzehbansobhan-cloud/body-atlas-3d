@@ -65,10 +65,11 @@ function Body() {
           const res = await fetch(atlasUrl, { signal: abort.signal })
           if (!res.ok) throw new Error(`The ${BODIES[body].label.toLowerCase()} body couldn’t load.`)
           atlas = await res.json()
-          if (femaleHra110Preview) {
-            // Use the pinned HuBMAP v1.10 package as a separate preview. Its extra
-            // source layers are folded into the viewer's existing selectable systems.
+          if (femaleHra110Preview || femaleIntegratedPreview) {
+            // HuBMAP chunks are hosted upstream. The integrated preview additionally
+            // carries local BodyParts3D chunks, which must remain on this Pages site.
             atlas.chunks = atlas.chunks.map((chunk) => {
+              if (chunk.source === 'bodyparts3d-local') return chunk
               const file = chunk.url.split('/').pop()
               return { ...chunk, url: upstreamModels + file, gzip: upstreamModels + file + '.gz' }
             })
