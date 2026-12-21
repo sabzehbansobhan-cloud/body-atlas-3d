@@ -47,7 +47,7 @@ const hraHasGroupedTeeth = retainedParts.some((p) => /^set of (upper|lower) jaw 
 
 const candidates = donorParts.filter((p) =>
   !retainedKeys.has(key(p.name)) &&
-  !(hraHasGroupedTeeth && /\\btooth\\b/i.test(p.name))
+  !(hraHasGroupedTeeth && /\btooth\b/i.test(p.name))
 )
 if (candidates.filter((p) => p.system === 'skeletal').length < 100 ||
     candidates.filter((p) => p.system === 'muscular').length < 350) {
