@@ -49,11 +49,32 @@ function Body() {
             onProgress: (fraction) => setProgress(fraction * 0.72),
           })
         } else {
-          const femaleOrgansPreview = body === 'female' && new URLSearchParams(location.search).get('female-organs-preview') === '1'
-          const atlasUrl = femaleOrgansPreview ? import.meta.env.BASE_URL + 'models/atlas-female-organs-preview.json' : BODIES[body].atlas
+          const params = new URLSearchParams(location.search)
+          const femaleHra110Preview = body === 'female' && params.get('female-hra110-preview') === '1'
+          const femaleOrgansPreview = body === 'female' && !femaleHra110Preview && params.get('female-organs-preview') === '1'
+          const upstreamCommit = '5bb5713aab18d7fe9380c3339eb09f173491ea06'
+          const upstreamModels = 'https://raw.githubusercontent.com/slorksmo/Human-Atlas/' + upstreamCommit + '/public/models/'
+          const atlasUrl = femaleHra110Preview
+            ? upstreamModels + 'atlas-female.json'
+            : femaleOrgansPreview
+              ? import.meta.env.BASE_URL + 'models/atlas-female-organs-preview.json'
+              : BODIES[body].atlas
           const res = await fetch(atlasUrl, { signal: abort.signal })
           if (!res.ok) throw new Error(`The ${BODIES[body].label.toLowerCase()} body couldn’t load.`)
           atlas = await res.json()
+          if (femaleHra110Preview) {
+            // Use the pinned HuBMAP v1.10 package as a separate preview. Its extra
+            // source layers are folded into the viewer's existing selectable systems.
+            atlas.chunks = atlas.chunks.map((chunk) => {
+              const file = chunk.url.split('/').pop()
+              return { ...chunk, url: upstreamModels + file, gzip: upstreamModels + file + '.gz' }
+            })
+            for (const part of atlas.parts) {
+              if (part.system === 'brain') part.system = 'nervous'
+              else if (part.system === 'borrowed') part.system = 'skeletal'
+              else if (part.system === 'donor-muscle') part.system = 'muscular'
+            }
+          }
         }
         if (abort.signal.aborted) return
         // Hair and outer skin are intentionally excluded from the student atlas.
