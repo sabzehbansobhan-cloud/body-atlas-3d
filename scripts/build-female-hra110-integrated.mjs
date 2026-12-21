@@ -15,11 +15,11 @@ const donor = JSON.parse(readFileSync(join(MODELS, 'atlas-female.json'), 'utf8')
 // Keep side identity while normalizing punctuation and source-specific word order.
 const key = (name) => String(name || '')
   .toLowerCase()
-  .replace(/\\b(left|right)\\b/g, ' SIDE ')
-  .replace(/\\b(muscle|bone|of|the)\\b/g, ' ')
+  .replace(/\b(left|right)\b/g, ' SIDE ')
+  .replace(/\b(muscle|bone|of|the)\b/g, ' ')
   .replace(/[^a-z0-9]+/g, ' ')
   .trim()
-  .replace(/\\s+/g, ' ')
+  .replace(/\s+/g, ' ')
 
 const hraKeys = new Set(hra.parts
   .filter((p) => ['skeletal', 'muscular', 'borrowed', 'donor-muscle'].includes(p.system))
