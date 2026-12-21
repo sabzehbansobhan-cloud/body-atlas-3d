@@ -21,7 +21,7 @@ const key = (name) => String(name || '')
   .replace(/\b(muscle|bone|of|the)\b/g, ' ')
   .replace(/[^a-z0-9]+/g, ' ')
   .trim()
-  .replace(/\\s+/g, ' ')
+  .replace(/\s+/g, ' ')
 
 const donorParts = donor.parts.filter((p) =>
   p.id.startsWith('BP3D_') && ['skeletal', 'muscular'].includes(p.system)
