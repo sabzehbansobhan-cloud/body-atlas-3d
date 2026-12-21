@@ -45,3 +45,14 @@ The Anatria GLB geometry is transformed into the viewer's packed buffer format i
 
 
 The male skin surface uses the original BodyParts3D 4.0 FJ2810 / FMA7163 mesh and packed geometry already included in this repository's BodyParts3D atlas. No third-party replacement mesh is used.
+
+## Experimental female preview — HuBMAP v1.10
+
+The optional `?body=female&female-hra110-preview=1` preview loads the prepared female reference package from [slorksmo/Human-Atlas](https://github.com/slorksmo/Human-Atlas), pinned to commit `5bb5713aab18d7fe9380c3339eb09f173491ea06`. It is not the default female atlas and does not replace the current model.
+
+- **Primary anatomy:** Kristen Browne and Heidi Schlehlein, *3D Reference Organ Set for Female v1.10*, HuBMAP Human Reference Atlas, DOI `10.48539/HBM637.DWBM.744`, CC BY 4.0. Original GLB: https://cdn.humanatlas.io/digital-objects/ref-organ/united-female/v1.10/assets/3d-vh-f-united.glb.
+- **Pelvic restoration:** eight structures, including the ischium and pubis, are carried over unmodified from HuBMAP Female v1.5 because v1.10 dropped them while the shared skeletal geometry remains registered.
+- **Missing bones:** 180 skull, rib, shoulder, arm, hand and foot bone meshes are borrowed from BodyParts3D 4.0 (adult male reference, CC BY 4.0) and fitted to shared female landmarks. They are borrowed placeholders, not female-specific bone geometry.
+- **Additional muscles:** 76 lower-limb muscles come from the Visible Human Female geometry described by Andreassen et al., *Scientific Data* 10, 34 (2023), CC BY 4.0. The v1.10 source itself contains only limited eye and knee muscle structures; no male BodyParts3D muscles are added in this preview.
+
+This preview is an experimental reference assembly from multiple anatomical sources, not a single-person scan or a clinically validated model. Its alignment and visual quality still require review before any replacement decision.
