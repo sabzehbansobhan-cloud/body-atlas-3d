@@ -50,8 +50,9 @@ function Body() {
           })
         } else {
           const params = new URLSearchParams(location.search)
-          const femaleHra110Preview = body === 'female' && params.get('female-hra110-preview') === '1'
-          const femaleOrgansPreview = body === 'female' && !femaleHra110Preview && params.get('female-organs-preview') === '1'
+          const femaleIntegratedPreview = body === 'female' && params.get('female-integrated-preview') === '1'
+          const femaleHra110Preview = body === 'female' && !femaleIntegratedPreview && params.get('female-hra110-preview') === '1'
+          const femaleOrgansPreview = body === 'female' && !femaleIntegratedPreview && !femaleHra110Preview && params.get('female-organs-preview') === '1'
           const upstreamCommit = '5bb5713aab18d7fe9380c3339eb09f173491ea06'
           const upstreamModels = 'https://raw.githubusercontent.com/slorksmo/Human-Atlas/' + upstreamCommit + '/public/models/'
           const atlasUrl = femaleHra110Preview
