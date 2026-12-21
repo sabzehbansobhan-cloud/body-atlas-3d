@@ -40,11 +40,15 @@ const replaceIds = new Set(hra.parts
   .filter((p) => p.system === 'borrowed' && donorByKey.has(key(p.name)))
   .map((p) => p.id))
 const retainedParts = hra.parts.filter((p) => !replaceIds.has(p.id))
-const retainedKeys = new Set(retainedParts
-  .filter((p) => ['skeletal', 'muscular', 'borrowed', 'donor-muscle'].includes(p.system))
-  .map((p) => key(p.name)))
+// Compare against every retained HRA system, not only the musculoskeletal
+// systems: this prevents duplicate oral structures such as gingiva.
+const retainedKeys = new Set(retainedParts.map((p) => key(p.name)))
+const hraHasGroupedTeeth = retainedParts.some((p) => /^set of (upper|lower) jaw teeth$/i.test(p.name.trim()))
 
-const candidates = donorParts.filter((p) => !retainedKeys.has(key(p.name)))
+const candidates = donorParts.filter((p) =>
+  !retainedKeys.has(key(p.name)) &&
+  !(hraHasGroupedTeeth && /\\btooth\\b/i.test(p.name))
+)
 if (candidates.filter((p) => p.system === 'skeletal').length < 100 ||
     candidates.filter((p) => p.system === 'muscular').length < 350) {
   throw new Error('Unexpectedly few registered BodyParts3D complements found; refusing to publish.')
