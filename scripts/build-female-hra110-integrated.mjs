@@ -43,7 +43,7 @@ for (const oldIndex of used) {
   const chunk = donor.chunks[oldIndex]
   if (!chunk) throw new Error(`Missing donor chunk ${oldIndex}`)
   chunkMap.set(oldIndex, hra.chunks.length)
-  hra.chunks.push({ ...chunk })
+  hra.chunks.push({ ...chunk, source: 'bodyparts3d-local' })
 }
 
 const idMap = new Map()
