@@ -42,6 +42,26 @@ jobs:
       - name: Verify models and assets
         run: npm run check
 
+      # Build the candidate atlas from a pinned upstream revision in an isolated folder.
+      # This keeps the current HuBMAP + BodyParts3D preview and the male model untouched.
+      - name: Check out human-body candidate
+        uses: actions/checkout@v4
+        with:
+          repository: boukestam/human-body
+          ref: f4666278134f278c612db5867de45face1048761
+          path: candidate-source
+
+      - name: Build human-body candidate atlas
+        working-directory: candidate-source
+        run: |
+          npm ci
+          npm run build
+
+      - name: Add candidate atlas to isolated preview
+        run: |
+          mkdir -p dist/human-body-candidate
+          cp -a candidate-source/dist/. dist/human-body-candidate/
+
       - name: Publish isolated feature preview
         uses: peaceiris/actions-gh-pages@v4
         with:
