@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Build HuBMAP v1.10 + BodyParts3D female preview data
+        run: node scripts/build-female-hra110-integrated.mjs
+
       - name: Build isolated female organ preview data
         run: node scripts/build-female-organs-preview.mjs
 
