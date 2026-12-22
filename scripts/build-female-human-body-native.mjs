@@ -9,6 +9,10 @@ const dataDir = path.join(source, 'public/data')
 const meta = JSON.parse(await fs.readFile(path.join(dataDir, 'meta.json'), 'utf8'))
 const modelDir = path.join(dataDir, 'models/f')
 const outDir = path.resolve('public/models')
+
+// The source GLBs store coordinates in centimetres; Body Atlas uses metres.
+// Convert every transformed vertex and its derived bounds to the male atlas unit scale.
+const UNIT_SCALE = 0.01
 await fs.mkdir(outDir, { recursive: true })
 
 const SYSTEM = {
@@ -88,7 +92,7 @@ for (const layer of Object.keys(SYSTEM)) {
     const normal = new THREE.Vector3()
     const box = new THREE.Box3()
     for (let v = 0; v < vCount; v++) {
-      vertex.set(pos.getX(vStart + v), pos.getY(vStart + v), pos.getZ(vStart + v)).applyMatrix4(matrix)
+      vertex.set(pos.getX(vStart + v), pos.getY(vStart + v), pos.getZ(vStart + v)).applyMatrix4(matrix).multiplyScalar(UNIT_SCALE)
       positions[v * 3] = vertex.x
       positions[v * 3 + 1] = vertex.y
       positions[v * 3 + 2] = vertex.z
