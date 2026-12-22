@@ -23,10 +23,10 @@ export const BODIES = {
   },
   female: {
     id: 'female', label: 'زن',
-    atlas: asset('models/atlas-female.json'),
+    atlas: asset('models/atlas-female-native.json'),
     eyebrow: 'مرجع کالبدشناسی زن بالغ · انسان خردمند',
-    source: 'Female Atlas v2.0 musculoskeletal geometry + Human Reference Atlas female v1.5 retained organs',
-    credit: 'Female Atlas v2.0 (HuBMAP Human Reference Atlas + BodyParts3D; CC BY 4.0 data) + HuBMAP Human Reference Atlas Female v1.5 (CC BY 4.0)',
+    source: 'Human Body female GLB anatomy, converted to native Body Atlas packed geometry',
+    credit: 'Human Body (boukestam/human-body), source revision f4666278134f278c612db5867de45face1048761; see upstream repository licence and attribution.'
     note: 'The skeletal and muscular systems use Female Atlas v2.0 geometry (HuBMAP Human Reference Atlas + BodyParts3D); the remaining organs and systems are retained from the project’s HRA Female v1.5 atlas. Female Atlas v2.0 combines female reference structures with BodyParts3D-derived meshes, so not every bone or muscle is unique female scan geometry. جفت و ساختارهای بند ناف در بخش «مرجع بارداری» قرار دارند و در آغاز پنهان هستند.',
     // The feature lists in data.js and organs.js use BodyParts3D (FMA) names. These are the
     // matching concept names in the female atlas, looked up in place of (or as well as) them.
