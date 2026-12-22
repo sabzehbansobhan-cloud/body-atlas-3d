@@ -36,12 +36,6 @@ jobs:
       - name: Build isolated female organ preview data
         run: node scripts/build-female-organs-preview.mjs
 
-      - name: Build website
-        run: npm run build
-
-      - name: Verify models and assets
-        run: npm run check
-
       # Build the candidate atlas from a pinned upstream revision in an isolated folder.
       # This keeps the current HuBMAP + BodyParts3D preview and the male model untouched.
       - name: Check out human-body candidate
@@ -57,10 +51,14 @@ jobs:
           npm ci
           npm run build
 
-      - name: Add candidate atlas to isolated preview
-        run: |
-          mkdir -p dist/human-body-candidate
-          cp -a candidate-source/dist/. dist/human-body-candidate/
+      - name: Convert female GLBs to native Body Atlas format
+        run: node scripts/build-female-human-body-native.mjs candidate-source
+
+      - name: Build website
+        run: npm run build
+
+      - name: Verify models and assets
+        run: npm run check
 
       - name: Publish isolated feature preview
         uses: peaceiris/actions-gh-pages@v4
