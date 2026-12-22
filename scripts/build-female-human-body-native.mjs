@@ -27,7 +27,7 @@ const concepts = new Map()
 let triangles = 0
 let partSerial = 0
 
-function addConcept(name, id) {
+function displayName(entry) {\n  const name = String(entry.n || 'Unnamed structure').trim()\n  const side = entry.s === 'l' ? 'left' : entry.s === 'r' ? 'right' : ''\n  return side && !new RegExp('\\\\b' + side + '\\\\b', 'i').test(name) ? `${name} (${side})` : name\n}\n\nfunction addConcept(name, id) {
   const key = String(name || '').trim().toLowerCase()
   if (!key) return
   if (!concepts.has(key)) concepts.set(key, new Set())
@@ -107,7 +107,7 @@ for (const layer of Object.keys(SYSTEM)) {
     const bounds = [box.min.toArray(), box.max.toArray()]
     const id = `human-f-${partSerial++}`
     const system = SYSTEM[layer]
-    const bufferSize = vCount * 3 * 4 + vCount * 3 * 2 + iCount * 4 + 8
+    const normalsOffset = vCount * 3 * 4\n    const indicesOffset = Math.ceil((normalsOffset + vCount * 3 * 2) / 4) * 4\n    const bufferSize = indicesOffset + iCount * 4
     const buffer = new ArrayBuffer(bufferSize)
     let offset = 0
     offset = Math.ceil(offset / 4) * 4
@@ -127,15 +127,6 @@ for (const layer of Object.keys(SYSTEM)) {
   for (const b of buffers) { merged.set(b, cursor); cursor += b.byteLength }
   const chunkName = `female-human-${layer}.bin`
   await fs.writeFile(path.join(outDir, chunkName), merged)
-  // Rebase all offsets to the concatenated chunk.
-  let base = 0
-  let pCursor = 0
-  for (const b of buffers) {
-    const view = new DataView(b.buffer, b.byteOffset, b.byteLength)
-    const p = parts[parts.length - buffers.length + pCursor++]
-    p.positions += base; p.normals += base; p.indices += base
-    base += b.byteLength
-  }
   chunks.push({ url: `/models/${chunkName}`, bytes: merged.byteLength })
   for (const p of parts) if (p.chunk === chunks.length - 1) p.chunk = chunks.length - 1
   console.log(`Converted ${layer}: ${buffers.length} selectable meshes`)
