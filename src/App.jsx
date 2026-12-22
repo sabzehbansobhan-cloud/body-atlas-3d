@@ -400,34 +400,6 @@ export default function App() {
   const body = useAtlas((s) => s.body)
   const setBody = useAtlas((s) => s.setBody)
 
-  // Experimental female candidate: mount the upstream human-body viewer inside
-  // the existing Body Atlas body switch. The male atlas and its scene stay intact.
-  if (body === 'female') {
-    return (
-      <div style={{ position: 'fixed', inset: 0, background: '#15130f', zIndex: 9999 }}>
-        <iframe
-          title="Human Body female anatomy candidate"
-          src="./human-body-candidate/#sex=f"
-          style={{ width: '100%', height: '100%', border: 0, display: 'block' }}
-          allow="fullscreen"
-        />
-        <button
-          type="button"
-          onClick={() => setBody('male')}
-          style={{
-            position: 'fixed', top: '12px', right: '12px', zIndex: 10000,
-            padding: '10px 16px', border: '1px solid rgba(255,255,255,.25)',
-            borderRadius: '999px', background: 'rgba(25,25,25,.88)',
-            color: '#fff', font: '600 14px Vazirmatn, sans-serif',
-            cursor: 'pointer', boxShadow: '0 3px 18px rgba(0,0,0,.3)',
-          }}
-        >
-          بازگشت به مدل مردانهٔ Body Atlas
-        </button>
-      </div>
-    )
-  }
-
   return (
     <div className={`app ${panels.left ? '' : 'no-left'} ${panels.right ? '' : 'no-right'}`}>
       <Sidebar />
