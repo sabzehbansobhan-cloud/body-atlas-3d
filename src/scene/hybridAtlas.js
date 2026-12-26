@@ -66,6 +66,11 @@ function isBodyPartsHeadSkeleton(part, skullElements) {
 function isBodyPartsBrain(part, brainElements) {
   return brainElements.has(part.id)
 }
+// Preserve the BodyParts3D eyeball components. They are classified as
+// `sensory`, a system otherwise replaced by Anatria in the hybrid build.
+function isBodyPartsEyePart(part) {
+  return /\b(?:eyeball|cornea|iris|retina|sclera|lens)\b/i.test(part.name || '')
+}
 
 // Translate the cranial assembly as one rigid group; cervical vertebrae and
 // spinal dura remain fixed. Positive Z is anterior in this atlas.
@@ -99,7 +104,7 @@ export async function buildHybridAtlas({ signal, onProgress = () => {} }) {
   const brainElements = new Set(brainConcept?.elements || [])
   const bodyParts = base.parts
     .filter((part) => part.id !== 'FJ2814' && part.id !== 'FJ2810')
-    .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part, skullElements) || isBodyPartsHeadMuscle(part) || isBodyPartsBrain(part, brainElements))
+    .filter((part) => !ANATRIA_SYSTEMS.has(part.system) || isBodyPartsHeadSkeleton(part, skullElements) || isBodyPartsHeadMuscle(part) || isBodyPartsBrain(part, brainElements) || isBodyPartsEyePart(part))
     .filter((part) => !(/^(hip bone \((left|right)\)|sacrum|coccyx)$/i.test(part.name || '')))
   for (const part of bodyParts) {
     if (isHeadRegionPart(part)) moveHeadPartForward(part)
