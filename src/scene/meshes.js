@@ -1,3 +1,4 @@
+import { warpPoint } from './femaleFromMale.js'
 import { asset } from '../bodies.js'
 import * as THREE from 'three'
 import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh'
@@ -105,7 +106,12 @@ function buildPart(buffer, p, bodyId) {
       positions[i + 2] += p.translation[2] || 0
     }
   }
-  g.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  let shape = positions
+  if (p.warp) {
+    shape = positions.slice()
+    for (let i = 0; i < shape.length; i += 3) shape.set(warpPoint(shape[i], shape[i + 1], shape[i + 2], p.warp === 'skin'), i)
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(shape, 3))
   g.setAttribute('normal', new THREE.BufferAttribute(new Int16Array(buffer, p.normals, p.vertexCount * 3), 3, true))
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(buffer, p.indices, p.indexCount), 1))
   g.computeBoundingSphere()

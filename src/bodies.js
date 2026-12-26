@@ -27,7 +27,7 @@ export const BODIES = {
     eyebrow: 'مرجع کالبدشناسی زن بالغ · انسان خردمند',
     source: 'Human Body female GLB anatomy, converted to native Body Atlas packed geometry',
     credit: 'Human Body (boukestam/human-body), source revision f4666278134f278c612db5867de45face1048761; see upstream repository licence and attribution.',
-    note: 'The female skeleton, muscles, organs, vessels and nervous structures are converted from the pinned Human Body GLB source into the native Body Atlas packed format. The external viewer and renderer are not used.',
+    note: 'مدل زن شماتیک است: از مدل مرد ساخته شده و اندام‌های تناسلی و پستان از HuBMAP افزوده شده‌اند.',
     // The feature lists in data.js and organs.js use BodyParts3D (FMA) names. These are the
     // matching concept names in the female atlas, looked up in place of (or as well as) them.
     aliases: {

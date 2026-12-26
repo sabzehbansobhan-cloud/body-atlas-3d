@@ -12,6 +12,7 @@ import { fx } from './fx.js'
 import { MOTION, REDUCED } from '../motion.js'
 import OrganDetail from './OrganDetail.jsx'
 import { buildHybridAtlas } from './hybridAtlas.js'
+import { buildFemaleFromMale } from './femaleFromMale.js'
 
 // Post effects (ambient occlusion) load only when high quality is on.
 const Effects = lazy(() => import('./Effects.jsx'))
@@ -45,6 +46,11 @@ function Body() {
         let atlas
         if (body === 'male') {
           atlas = await buildHybridAtlas({
+            signal: abort.signal,
+            onProgress: (fraction) => setProgress(fraction * 0.72),
+          })
+        } else if (!/female-[a-z0-9-]*preview/.test(location.search)) {
+          atlas = await buildFemaleFromMale({
             signal: abort.signal,
             onProgress: (fraction) => setProgress(fraction * 0.72),
           })
