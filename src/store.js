@@ -132,13 +132,16 @@ function keep(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)) } catch {}
 }
 
-// Keep the female model's defaults unchanged; show all male muscle layers initially.
+// Show the complete muscle layers by default in both bodies. The female
+// reference additionally starts with mammary and reproductive anatomy visible.
 function defaultVisibleForBody(body) {
   const visible = new Set(DEFAULT_VISIBLE)
-  if (body === 'male') {
-    visible.add('muscular')
-    visible.add('muscular_superficial')
-    visible.add('muscular_deep')
+  visible.add('muscular')
+  visible.add('muscular_superficial')
+  visible.add('muscular_deep')
+  if (body === 'female') {
+    visible.add('integumentary')
+    visible.add('reproductive')
   }
   return visible
 }
