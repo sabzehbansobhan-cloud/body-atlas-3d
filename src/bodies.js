@@ -31,8 +31,16 @@ export const BODIES = {
     // The feature lists in data.js and organs.js use BodyParts3D (FMA) names. These are the
     // matching concept names in the female atlas, looked up in place of (or as well as) them.
     aliases: {
-      'left eyeball': ['eye l'],
-      'right eyeball': ['eye r'],
+      'left eyeball': [
+        'anterior chamber of eyeball (left)', 'anterior segment of eyeball (left)',
+        'posterior segment of eyeball (left)', 'cornea (left)', 'iris (left)',
+        'lens (left)', 'retina (left)', 'sclera (left)',
+      ],
+      'right eyeball': [
+        'anterior chamber of eyeball (right)', 'anterior segment of eyeball (right)',
+        'posterior segment of eyeball (right)', 'cornea (right)', 'iris (right)',
+        'lens (right)', 'retina (right)', 'sclera (right)',
+      ],
       epiglottis: ['epiglottic cartilage'],
       'muscle of larynx': ['larynx'],
       'large intestine': ['colon'],
