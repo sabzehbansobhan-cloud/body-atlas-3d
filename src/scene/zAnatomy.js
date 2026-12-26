@@ -7,7 +7,26 @@ import { ORGANS } from '../organs.js'
 
 // Anatria's male atlas is a curated, named GLB distribution derived from
 // Z-Anatomy / BodyParts3D. Pin the source commit so assets cannot silently drift.
-const BASE = 'https://raw.githubusercontent.com/Nurkan1/Anatria-3D/7830e3eb02851a94fb310ed523e3966cb2aab833/public/anatomy/'
+const BASES = [
+  'https://raw.githubusercontent.com/Nurkan1/Anatria-3D/7830e3eb02851a94fb310ed523e3966cb2aab833/public/anatomy/',
+  'https://cdn.jsdelivr.net/gh/Nurkan1/Anatria-3D@7830e3eb02851a94fb310ed523e3966cb2aab833/public/anatomy/',
+]
+
+// GitHub's raw host can be unavailable on some networks. Try the pinned jsDelivr
+// mirror as a fallback; both URLs serve the exact same immutable source revision.
+async function fetchAnatriaFile(file, signal) {
+  let lastStatus = 0
+  for (const base of BASES) {
+    try {
+      const response = await fetch(base + file, { signal })
+      if (response.ok) return { response, base }
+      lastStatus = response.status
+    } catch (error) {
+      if (signal?.aborted) throw error
+    }
+  }
+  throw new Error(`The Anatria file ${file} could not be downloaded (HTTP ${lastStatus || 'network error'}).`)
+}
 const loader = new GLTFLoader()
 loader.setMeshoptDecoder(MeshoptDecoder)
 const draco = new DRACOLoader()
@@ -233,8 +252,7 @@ function thickenPeripheralNerve(geometry) {
 
 /** Convert all Anatria male GLBs into the atlas renderer's existing packed format. */
 export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
-  const manifestResponse = await fetch(BASE + 'manifest.json', { signal })
-  if (!manifestResponse.ok) throw new Error('The Anatria male atlas manifest could not be downloaded.')
+  const { response: manifestResponse } = await fetchAnatriaFile('manifest.json', signal)
   const manifest = await manifestResponse.json()
   if (!Array.isArray(manifest.organs) || !Array.isArray(manifest.systems)) {
     throw new Error('The Anatria manifest has an unsupported format.')
@@ -283,14 +301,13 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
   for (let fileIndex = 0; fileIndex < files.length; fileIndex++) {
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
     const file = files[fileIndex]
-    const response = await fetch(BASE + file, { signal })
-    if (!response.ok) throw new Error(`Could not download Anatria ${file} (${response.status}).`)
+    const { response, base } = await fetchAnatriaFile(file, signal)
     const bytes = await response.arrayBuffer()
     if (bytes.byteLength < 20 || new DataView(bytes).getUint32(0, true) !== 0x46546c67) {
       throw new Error(`The downloaded ${file} is not a valid GLB file.`)
     }
 
-    const gltf = await loader.parseAsync(bytes, BASE)
+    const gltf = await loader.parseAsync(bytes, base)
     gltf.scene.updateMatrixWorld(true)
     const nodes = new Map()
     gltf.scene.traverse((object) => {
@@ -423,7 +440,7 @@ export async function buildZAnatomyAtlas({ signal, onProgress = () => {} }) {
     }
     // This GLB is hosted by Anatria, not by this app's public/models folder.
     // Keep its absolute source URL so fetchChunk does not resolve it locally.
-    chunks.push({ buffer: packedBuffer, bytes: packedBuffer.byteLength, url: BASE + file })
+    chunks.push({ buffer: packedBuffer, bytes: packedBuffer.byteLength, url: base + file })
     onProgress((fileIndex + 1) / files.length)
   }
 
