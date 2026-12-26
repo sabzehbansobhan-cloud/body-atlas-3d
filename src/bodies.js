@@ -18,6 +18,16 @@ export const BODIES = {
         'glans penis', 'corpus spongiosum of penis', 'corpus cavernosum of penis',
         'dorsal artery of penis', 'deep dorsal vein of penis', 'superficial dorsal vein of penis',
       ],
+      // BodyParts3D stores the male eye as separately named anatomical concepts;
+      // group those meshes under the same left/right eyeball controls as the female atlas.
+      'left eyeball': [
+        'anterior chamber of left eyeball', 'left cornea', 'left iris',
+        'left lens', 'optic part of left retina', 'left sclera',
+      ],
+      'right eyeball': [
+        'anterior chamber of right eyeball', 'right cornea', 'right iris',
+        'right lens', 'optic part of right retina', 'right sclera',
+      ],
     },
     blurbs: {},
   },
