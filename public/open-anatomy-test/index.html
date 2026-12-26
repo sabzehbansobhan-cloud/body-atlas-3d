@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آزمایش مدل زنانه — Open Anatomy 3D</title>
+<style>
+:root{color-scheme:dark;font-family:Tahoma,Arial,sans-serif;background:#10151d;color:#eef2f7}
+*{box-sizing:border-box}body{margin:0}header{padding:14px 18px;background:#18212d;border-bottom:1px solid #334155}
+h1{font-size:19px;margin:0 0 6px}p{margin:0;color:#aab8c8;font-size:13px;line-height:1.8}
+main{display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:calc(100vh - 74px)}
+#view{position:relative;min-height:560px;background:radial-gradient(ellipse at 50% 40%,#293747,#10151d 70%);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+aside{padding:16px;background:#18212d;border-right:1px solid #334155}
+h2{font-size:15px;margin:4px 0 12px}.group{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{border:1px solid #435368;background:#243244;color:#eef2f7;padding:10px 8px;border-radius:8px;font:inherit;font-size:13px;cursor:pointer}
+button.on{background:#42634e;border-color:#79ad86}button:active{transform:scale(.98)}
+.note{margin-top:16px;padding:12px;border:1px solid #3b4b60;border-radius:8px;font-size:12px;line-height:1.9;color:#c2cedb}
+#status{position:absolute;top:12px;left:12px;right:12px;text-align:center;padding:9px;background:#111b26dd;border-radius:8px;color:#dce7f1;font-size:13px;pointer-events:none}
+#credit{font-size:11px;color:#8495a8;margin-top:12px;line-height:1.8}
+@media(max-width:760px){main{grid-template-columns:1fr}#view{min-height:58vh}aside{border-right:0;border-top:1px solid #334155}.group{grid-template-columns:repeat(3,1fr)}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header><h1>آزمایش مستقل مدل زنانه Open Anatomy 3D</h1><p>این صفحه فقط برای ارزیابی مدل جایگزین است؛ مدل اصلی اطلس و مدل مردانه را تغییر نمی‌دهد.</p></header>
+<main>
+<section id="view"><div id="status">در حال بارگذاری مدل زنانه…</div></section>
+<aside>
+<h2>نمایش دستگاه‌ها</h2>
+<div class="group" id="layers">
+<button data-layer="skin" class="on">پوست</button>
+<button data-layer="skeleton" class="on">اسکلت</button>
+<button data-layer="muscles" class="on">عضلات</button>
+<button data-layer="organs" class="on">اندام‌ها</button>
+<button data-layer="vessels" class="on">رگ‌ها</button>
+<button data-layer="nerves" class="on">اعصاب</button>
+<button data-layer="joints" class="on">مفاصل</button>
+</div>
+<h2 style="margin-top:22px">زاویه‌های سریع</h2>
+<div class="group">
+<button data-view="front">نمای جلو</button><button data-view="back">نمای پشت</button>
+<button data-view="left">سمت چپ</button><button data-view="right">سمت راست</button>
+</div>
+<div class="group" style="margin-top:10px">
+<button id="reset">بازنشانی نما</button><button id="rotate" class="on">چرخش خودکار: روشن</button>
+</div>
+<div class="note">برای بررسی لگن، ابتدا فقط «اسکلت» را روشن کنید؛ سپس عضلات را جداگانه روشن/خاموش کنید تا میزان انطباق عضلات با استخوان‌ها مشخص شود. با کشیدن انگشت یا ماوس مدل را بچرخانید و برای بزرگ‌نمایی از pinch یا چرخ ماوس استفاده کنید.</div>
+<div id="credit">مدل: Open Anatomy 3D · داده‌ها با مجوز CC BY 4.0 · کد و جزئیات انتساب: مخزن سازنده</div>
+</aside>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+
+const host=document.querySelector('#view'),status=document.querySelector('#status');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x111923);
+const camera=new THREE.PerspectiveCamera(38,1,.01,100);camera.position.set(0,1.05,3.3);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdceaff,0x354052,2.1));
+const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(2,3,3);scene.add(key);
+const fill=new THREE.DirectionalLight(0x9bbcff,1.4);fill.position.set(-3,1,-2);scene.add(fill);
+const controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.9,0);controls.enableDamping=true;controls.minDistance=.5;controls.maxDistance=7;
+let root=null,auto=true,systemNodes={};
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+loader.load('https://cdn.jsdelivr.net/npm/open-anatomy-3d@0.1.0/models/anatomy-female.glb',g=>{
+ root=g.scene;scene.add(root);
+ root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=true;}});
+ root.updateMatrixWorld(true);
+ root.traverse(o=>{if(o.parent===root && ['skin','skeleton','muscles','organs','vessels','nerves','joints'].includes(o.name))systemNodes[o.name]=o;});
+ const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ controls.target.copy(center);camera.position.set(center.x,center.y+size.y*.08,center.z+size.y*1.85);controls.update();
+ status.textContent='مدل بارگذاری شد — دستگاه‌ها را جداگانه بررسی کنید.';
+ setTimeout(()=>status.style.display='none',3500);
+},e=>{if(e.total)status.textContent='در حال دریافت مدل: '+Math.round(e.loaded/e.total*100)+'٪';},e=>{console.error(e);status.textContent='بارگذاری ناموفق بود. اتصال اینترنت یا دسترسی به CDN را بررسی کنید.';});
+function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();
+document.querySelector('#layers').addEventListener('click',e=>{const b=e.target.closest('button[data-layer]');if(!b)return;const n=b.dataset.layer,o=systemNodes[n];if(!o)return;o.visible=!o.visible;b.classList.toggle('on',o.visible);});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{const d=b.dataset.view,dist=camera.position.distanceTo(controls.target),t=controls.target.clone();const v={front:[0,0,1],back:[0,0,-1],left:[1,0,0],right:[-1,0,0]}[d];camera.position.copy(t).add(new THREE.Vector3(...v).multiplyScalar(dist));controls.update();});
+document.querySelector('#reset').onclick=()=>{if(!root)return;const box=new THREE.Box3().setFromObject(root),s=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());controls.target.copy(c);camera.position.set(c.x,c.y+s.y*.08,c.z+s.y*1.85);controls.update();};
+document.querySelector('#rotate').onclick=e=>{auto=!auto;e.target.classList.toggle('on',auto);e.target.textContent='چرخش خودکار: '+(auto?'روشن':'خاموش')};
+function animate(){requestAnimationFrame(animate);if(auto)root&& (root.rotation.y+=.0018);controls.update();renderer.render(scene,camera)}animate();
+</script>
+</body></html>

@@ -1,3 +1,6 @@
+import { seatBreasts } from './seatBreasts.js'
+import { joinSpinalCord } from './joinCord.js'
+import { warpPoint } from './femaleFromMale.js'
 import { asset } from '../bodies.js'
 import * as THREE from 'three'
 import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh'
@@ -105,7 +108,12 @@ function buildPart(buffer, p, bodyId) {
       positions[i + 2] += p.translation[2] || 0
     }
   }
-  g.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  let shape = positions
+  if (p.warp) {
+    shape = positions.slice()
+    for (let i = 0; i < shape.length; i += 3) shape.set(warpPoint(shape[i], shape[i + 1], shape[i + 2], p.warp === 'skin'), i)
+  }
+  g.setAttribute('position', new THREE.BufferAttribute(shape, 3))
   g.setAttribute('normal', new THREE.BufferAttribute(new Int16Array(buffer, p.normals, p.vertexCount * 3), 3, true))
   g.setIndex(new THREE.BufferAttribute(new Uint32Array(buffer, p.indices, p.indexCount), 1))
   g.computeBoundingSphere()
@@ -115,7 +123,10 @@ function buildPart(buffer, p, bodyId) {
   m.matrixAutoUpdate = false
   m.visible = false
   const b = batches[p.system]
-  if (b) instance.set(p.id, b.addInstance(b.addGeometry(g)))
+  if (b) {
+    m.userData.geometryId = b.addGeometry(g)
+    instance.set(p.id, b.addInstance(m.userData.geometryId))
+  }
   const [min, max] = p.bounds
   centers.set(p.id, new THREE.Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2))
   return m
@@ -163,6 +174,8 @@ export async function loadModel(atlas, { onChunk, signal, bodyId }) {
     }
   }
   await Promise.all([worker(), worker(), worker()])
+  if (signal.aborted) return
+  for (const m of [...joinSpinalCord(atlas, meshes), ...seatBreasts(atlas, meshes)]) batches[m.userData.system]?.setGeometryAt(m.userData.geometryId, m.geometry)
 }
 
 /** Build BVH trees in idle time after load, a few meshes per slice, so the first frames stay smooth. */

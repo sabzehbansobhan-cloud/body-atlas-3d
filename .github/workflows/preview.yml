@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: body-atlas-gh-pages
+  group: body-atlas-female-integrated-preview
   cancel-in-progress: false
 
 jobs:
@@ -29,6 +29,30 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Build HuBMAP v1.10 + BodyParts3D female preview data
+        run: node scripts/build-female-hra110-integrated.mjs
+
+      - name: Build isolated female organ preview data
+        run: node scripts/build-female-organs-preview.mjs
+
+      # Build the candidate atlas from a pinned upstream revision in an isolated folder.
+      # This keeps the current HuBMAP + BodyParts3D preview and the male model untouched.
+      - name: Check out human-body candidate
+        uses: actions/checkout@v4
+        with:
+          repository: boukestam/human-body
+          ref: f4666278134f278c612db5867de45face1048761
+          path: candidate-source
+
+      - name: Build human-body candidate atlas
+        working-directory: candidate-source
+        run: |
+          npm ci
+          npm run build
+
+      - name: Convert female GLBs to native Body Atlas format
+        run: node scripts/build-female-human-body-native.mjs candidate-source
 
       - name: Build website
         run: npm run build

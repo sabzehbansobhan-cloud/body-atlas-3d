@@ -12,6 +12,7 @@ import { fx } from './fx.js'
 import { MOTION, REDUCED } from '../motion.js'
 import OrganDetail from './OrganDetail.jsx'
 import { buildHybridAtlas } from './hybridAtlas.js'
+import { buildFemaleFromMale } from './femaleFromMale.js'
 
 // Post effects (ambient occlusion) load only when high quality is on.
 const Effects = lazy(() => import('./Effects.jsx'))
@@ -48,10 +49,42 @@ function Body() {
             signal: abort.signal,
             onProgress: (fraction) => setProgress(fraction * 0.72),
           })
+        } else if (!/female-[a-z0-9-]*preview/.test(location.search)) {
+          atlas = await buildFemaleFromMale({
+            signal: abort.signal,
+            onProgress: (fraction) => setProgress(fraction * 0.72),
+          })
         } else {
-          const res = await fetch(BODIES[body].atlas, { signal: abort.signal })
+          const params = new URLSearchParams(location.search)
+          const femaleIntegratedPreview = body === 'female' && params.get('female-integrated-preview') === '1'
+          const femaleHra110Preview = body === 'female' && !femaleIntegratedPreview && params.get('female-hra110-preview') === '1'
+          const femaleOrgansPreview = body === 'female' && !femaleIntegratedPreview && !femaleHra110Preview && params.get('female-organs-preview') === '1'
+          const upstreamCommit = '5bb5713aab18d7fe9380c3339eb09f173491ea06'
+          const upstreamModels = 'https://raw.githubusercontent.com/slorksmo/Human-Atlas/' + upstreamCommit + '/public/models/'
+          const atlasUrl = femaleIntegratedPreview
+            ? import.meta.env.BASE_URL + 'models/atlas-female-integrated-preview.json'
+            : femaleHra110Preview
+              ? upstreamModels + 'atlas-female.json'
+              : femaleOrgansPreview
+                ? import.meta.env.BASE_URL + 'models/atlas-female-organs-preview.json'
+                : BODIES[body].atlas
+          const res = await fetch(atlasUrl, { signal: abort.signal })
           if (!res.ok) throw new Error(`The ${BODIES[body].label.toLowerCase()} body couldn’t load.`)
           atlas = await res.json()
+          if (femaleHra110Preview || femaleIntegratedPreview) {
+            // HuBMAP chunks are hosted upstream. The integrated preview additionally
+            // carries local BodyParts3D chunks, which must remain on this Pages site.
+            atlas.chunks = atlas.chunks.map((chunk) => {
+              if (chunk.source === 'bodyparts3d-local') return chunk
+              const file = chunk.url.split('/').pop()
+              return { ...chunk, url: upstreamModels + file, gzip: upstreamModels + file + '.gz' }
+            })
+            for (const part of atlas.parts) {
+              if (part.system === 'brain') part.system = 'nervous'
+              else if (part.system === 'borrowed') part.system = 'skeletal'
+              else if (part.system === 'donor-muscle') part.system = 'muscular'
+            }
+          }
         }
         if (abort.signal.aborted) return
         // Hair and outer skin are intentionally excluded from the student atlas.

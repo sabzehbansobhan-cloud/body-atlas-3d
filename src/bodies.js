@@ -18,21 +18,39 @@ export const BODIES = {
         'glans penis', 'corpus spongiosum of penis', 'corpus cavernosum of penis',
         'dorsal artery of penis', 'deep dorsal vein of penis', 'superficial dorsal vein of penis',
       ],
+      // BodyParts3D stores the male eye as separately named anatomical concepts;
+      // group those meshes under the same left/right eyeball controls as the female atlas.
+      'left eyeball': [
+        'anterior chamber of left eyeball', 'left cornea', 'left iris',
+        'left lens', 'optic part of left retina', 'left sclera',
+      ],
+      'right eyeball': [
+        'anterior chamber of right eyeball', 'right cornea', 'right iris',
+        'right lens', 'optic part of right retina', 'right sclera',
+      ],
     },
     blurbs: {},
   },
   female: {
     id: 'female', label: 'زن',
-    atlas: asset('models/atlas-female.json'),
+    atlas: asset('models/atlas-female-native.json'),
     eyebrow: 'مرجع کالبدشناسی زن بالغ · انسان خردمند',
-    source: 'Human Reference Atlas, female v1.5',
-    credit: 'HuBMAP Human Reference Atlas, 3D Reference Organ Set for Female v1.5 (CC BY 4.0)',
-    note: 'Organs, spine, pelvis and legs come from the female reference set. The skull, ribcage, shoulders, arms, feet, muscles, vessels, nerves and glands are BodyParts3D structures fitted to this body, so every system is there as in the male body. جفت و ساختارهای بند ناف در بخش «مرجع بارداری» قرار دارند و در آغاز پنهان هستند.',
+    source: 'Human Body female GLB anatomy, converted to native Body Atlas packed geometry',
+    credit: 'Human Body (boukestam/human-body), source revision f4666278134f278c612db5867de45face1048761; see upstream repository licence and attribution.',
+    note: 'مدل زن شماتیک است: از مدل مرد ساخته شده و اندام‌های تناسلی و پستان از HuBMAP افزوده شده‌اند.',
     // The feature lists in data.js and organs.js use BodyParts3D (FMA) names. These are the
     // matching concept names in the female atlas, looked up in place of (or as well as) them.
     aliases: {
-      'left eyeball': ['eye l'],
-      'right eyeball': ['eye r'],
+      'left eyeball': [
+        'anterior chamber of eyeball (left)', 'anterior segment of eyeball (left)',
+        'posterior segment of eyeball (left)', 'cornea (left)', 'iris (left)',
+        'lens (left)', 'retina (left)', 'sclera (left)',
+      ],
+      'right eyeball': [
+        'anterior chamber of eyeball (right)', 'anterior segment of eyeball (right)',
+        'posterior segment of eyeball (right)', 'cornea (right)', 'iris (right)',
+        'lens (right)', 'retina (right)', 'sclera (right)',
+      ],
       epiglottis: ['epiglottic cartilage'],
       'muscle of larynx': ['larynx'],
       'large intestine': ['colon'],

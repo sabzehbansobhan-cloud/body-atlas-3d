@@ -397,6 +397,9 @@ export default function App() {
   useTheme()
   useHashLink()
   const panels = useAtlas((s) => s.panels)
+  const body = useAtlas((s) => s.body)
+  const setBody = useAtlas((s) => s.setBody)
+
   return (
     <div className={`app ${panels.left ? '' : 'no-left'} ${panels.right ? '' : 'no-right'}`}>
       <Sidebar />
