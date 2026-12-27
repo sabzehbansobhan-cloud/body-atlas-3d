@@ -109,13 +109,16 @@ button:disabled { cursor: default; opacity: .45; }
   color: var(--ink); text-decoration: none; padding: 0 8px 18px;
 }
 .body-switch {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 2px; padding: 3px; margin: 0 2px 8px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; margin: 0 2px 8px;
   border: 1px solid var(--line); border-radius: 999px; background: var(--paper);
 }
-.body-switch button { padding: 6px 10px; border-radius: 999px; font-size: 12.5px; color: var(--ink-2); transition: background .15s, color .15s; }
+.body-switch button { padding: 6px 4px; border-radius: 999px; font-size: 12.5px; color: var(--ink-2); transition: background .15s, color .15s; }
 .body-switch button:hover:not(.is-on) { background: var(--soft); }
 .body-switch button.is-on { background: var(--accent); color: var(--accent-ink); }
 .side-nav { display: flex; flex-direction: column; gap: 2px; min-height: 0; flex: 1; }
+.organ-catalog-nav .nav-scroll { padding-bottom: 12px; }
+.organ-catalog-nav .nav-row { width: 100%; }
+.organ-catalog-nav .system-row { min-height: 48px; }
 .nav-scroll {
   overflow-y: auto; min-height: 0; flex: 1; margin-right: -6px; padding-right: 6px; padding-bottom: 18px; scrollbar-width: thin;
   -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
