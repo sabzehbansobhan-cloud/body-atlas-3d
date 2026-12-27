@@ -203,6 +203,7 @@ export const useAtlas = create((set, get) => ({
   body: initialBody(), // 'male' | 'female', see bodies.js
 
   visible: defaultVisibleForBody(initialBody()),
+  hiddenParts: new Set(), // individually hidden structures; toggled from the side toolbar
   focusSystem: null,
   // { kind: 'part' | 'concept' | 'featured' | 'organ', name, partIds, system, featured?, organKey? }
   selection: null,
@@ -276,7 +277,7 @@ export const useAtlas = create((set, get) => ({
     } catch {}
     set((s) => ({
       body, viewMode: 'body', status: 'loading', ready: false, progress: 0, error: null, galleryStructure: null,
-      visible: defaultVisibleForBody(body), focusSystem: null, region: null, selection: null, organPhase: null, structureId: null,
+      visible: defaultVisibleForBody(body), hiddenParts: new Set(), focusSystem: null, region: null, selection: null, organPhase: null, structureId: null,
       organError: null, isolate: false, explode: false, quiz: null, hover: null, layerOpacity: {},
       revealAt: MOTION.reveal.quick, camera: { type: 'home', n: s.camera.n + 1 },
     }))
@@ -323,7 +324,7 @@ export const useAtlas = create((set, get) => ({
 
   showAll: () => {
     release()
-    set((s) => ({ visible: defaultVisibleForBody(s.body), focusSystem: null, region: null, selection: null, organPhase: null,
+    set((s) => ({ visible: defaultVisibleForBody(s.body), hiddenParts: new Set(), focusSystem: null, region: null, selection: null, organPhase: null,
       structureId: null, isolate: false, quiz: null, revealAt: MOTION.reveal.quick, camera: { type: 'home', n: s.camera.n + 1 } }))
   },
 
@@ -428,6 +429,14 @@ export const useAtlas = create((set, get) => ({
   }),
 
   toggleIsolate: () => set((s) => ({ isolate: s.selection ? !s.isolate : false })),
+  toggleSelectedVisibility: () => set((s) => {
+    const ids = s.selection?.kind !== 'organ' ? (s.selection?.partIds ?? []) : []
+    if (!ids.length) return {}
+    const hiddenParts = new Set(s.hiddenParts)
+    const allHidden = ids.every((id) => hiddenParts.has(id))
+    for (const id of ids) allHidden ? hiddenParts.delete(id) : hiddenParts.add(id)
+    return { hiddenParts }
+  }),
   toggleAutoRotate: () => set((s) => ({ autoRotate: !s.autoRotate })),
   toggleLight: () => set((s) => ({ light: s.light === 'soft' ? 'contrast' : 'soft' })),
   toggleXray: () => set((s) => ({ xray: !s.xray })),
