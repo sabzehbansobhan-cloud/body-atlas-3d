@@ -5,6 +5,7 @@ import { BODIES, BODY_IDS } from '../bodies.js'
 import Icon from './Icon.jsx'
 import { REPO, IMLISTACK } from '../links.js'
 import { fa } from '../fa.js'
+import { ORGANS } from '../organs.js'
 
 function storedFolds() {
   try {
@@ -52,21 +53,22 @@ function OpacityRow({ system, value }) {
 /** Male / female reference body. Switching reloads the scene with the other atlas. */
 function BodySwitch() {
   const body = useAtlas((s) => s.body)
+  const viewMode = useAtlas((s) => s.viewMode)
   const setBody = useAtlas((s) => s.setBody)
+  const setViewMode = useAtlas((s) => s.setViewMode)
   return (
-    <div className="body-switch" role="radiogroup" aria-label="Reference body">
-      {BODY_IDS.map((id) => (
-        <button key={id} role="radio" aria-checked={body === id} className={body === id ? 'is-on' : ''}
-          onClick={() => setBody(id)}>
-          {fa(BODIES[id].label)}
-        </button>
-      ))}
+    <div className="body-switch" role="radiogroup" aria-label="بخش‌های اطلس">
+      <button role="radio" aria-checked={viewMode === 'body' && body === 'male'} className={viewMode === 'body' && body === 'male' ? 'is-on' : ''} onClick={() => { setViewMode('body'); setBody('male') }}>مرد</button>
+      <button role="radio" aria-checked={viewMode === 'body' && body === 'female'} className={viewMode === 'body' && body === 'female' ? 'is-on' : ''} onClick={() => { setViewMode('body'); setBody('female') }}>زن</button>
+      <button role="radio" aria-checked={viewMode === 'organs'} className={viewMode === 'organs' ? 'is-on' : ''} aria-label="دستگاه‌ها و اندام‌ها" onClick={() => setViewMode('organs')}>اندام‌ها</button>
     </div>
   )
 }
 
 export default function Sidebar() {
   const ready = useAtlas((s) => s.ready)
+  const viewMode = useAtlas((s) => s.viewMode)
+  const galleryOrgan = useAtlas((s) => s.galleryOrgan)
   const visible = useAtlas((s) => s.visible)
   const focusSystem = useAtlas((s) => s.focusSystem)
   const region = useAtlas((s) => s.region)
@@ -74,7 +76,7 @@ export default function Sidebar() {
   const quiz = useAtlas((s) => s.quiz)
   const opacityOpen = useAtlas((s) => s.opacityOpen)
   const layerOpacity = useAtlas((s) => s.layerOpacity)
-  const { toggleSystem, showSystem, showAll, showRegion, openOrgan, startQuiz, toggleOpacityOpen, resetOpacity } = useAtlas.getState()
+  const { toggleSystem, showSystem, showAll, showRegion, openOrgan, startQuiz, toggleOpacityOpen, resetOpacity, setGalleryOrgan } = useAtlas.getState()
   const [folds, setFolds] = useState(storedFolds)
 
   const counts = useMemo(() => {
@@ -93,7 +95,17 @@ export default function Sidebar() {
         اطلس بدن
       </a>
       <BodySwitch />
-      <nav className="side-nav" aria-label="Body systems and regions">
+      {viewMode === 'organs' && <nav className="side-nav organ-catalog-nav" aria-label="دستگاه‌ها و اندام‌ها">
+        <div className="nav-scroll">
+          {Object.entries(ORGANS).map(([key, organ]) => (
+            <button key={key} className={'nav-row system-row ' + (galleryOrgan === key ? 'is-active' : '')} onClick={() => setGalleryOrgan(key)}>
+              <span className="swatch" />
+              <span className="nav-text"><span className="nav-title">{fa(organ.title)}</span><span className="nav-sub">{organ.latin}</span></span>
+            </button>
+          ))}
+        </div>
+      </nav>}
+      <nav className="side-nav" aria-label="Body systems and regions" style={{ display: viewMode === "body" ? undefined : "none" }}>
         <button className={`nav-row ${homeActive ? 'is-active' : ''}`} onClick={showAll}>
           <Icon name="home" />
           <span className="nav-text"><span className="nav-title">کل بدن</span></span>
@@ -158,7 +170,7 @@ export default function Sidebar() {
         </div>
       </nav>
 
-      <div className="feature-card">
+      <div className="feature-card" style={{ display: viewMode === "body" ? undefined : "none" }}>
         <div className="eyebrow">ساختار منتخب</div>
         <div className="feature-art" aria-hidden="true">
           <svg viewBox="0 0 120 80">
