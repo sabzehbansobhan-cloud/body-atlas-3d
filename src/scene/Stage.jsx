@@ -12,7 +12,8 @@ import { fx } from './fx.js'
 import { MOTION, REDUCED } from '../motion.js'
 import OrganDetail from './OrganDetail.jsx'
 import { buildHybridAtlas } from './hybridAtlas.js'
-import { buildFemaleFromMale } from './femaleFromMale.js'\nimport StandaloneOrgan from './StandaloneOrgan.jsx'
+import { buildFemaleFromMale } from './femaleFromMale.js'
+import StandaloneOrgan from './StandaloneOrgan.jsx'
 
 // Post effects (ambient occlusion) load only when high quality is on.
 const Effects = lazy(() => import('./Effects.jsx'))
