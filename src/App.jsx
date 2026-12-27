@@ -108,8 +108,11 @@ function Tools() {
   const light = useAtlas((s) => s.light)
   const isolate = useAtlas((s) => s.isolate)
   const xray = useAtlas((s) => s.xray)
-  const hasSel = useAtlas((s) => !!s.selection)
-  const organMode = useAtlas((s) => s.selection?.kind === 'organ')
+  const selection = useAtlas((s) => s.selection)
+  const hiddenParts = useAtlas((s) => s.hiddenParts)
+  const hasSel = !!selection
+  const organMode = selection?.kind === 'organ'
+  const selectedHidden = !!selection?.partIds?.length && selection.partIds.every((id) => hiddenParts.has(id))
   const ready = useAtlas((s) => s.ready)
   const quiz = useAtlas((s) => !!s.quiz)
   const explode = useAtlas((s) => s.explode)
@@ -130,6 +133,7 @@ function Tools() {
         {tool('fit', 'تنظیم قاب نمایش', () => st.cameraCommand(hasSel ? 'selection' : 'home'), { key: 'F' })}
       </div>
       <div className="tool-group">
+        {tool('eyeOff', selectedHidden ? 'نمایش ساختار انتخاب‌شده' : 'پنهان‌کردن ساختار انتخاب‌شده', st.toggleSelectedVisibility, { on: selectedHidden, disabled: !hasSel || organMode, key: 'V' })}
         {tool('isolate', organMode ? 'پنهان‌کردن بدن' : 'نمایش جداگانه ساختار', st.toggleIsolate, { on: isolate, disabled: !hasSel, key: 'I' })}
         {tool('xray', 'نمای پرتو ایکس', st.toggleXray, { on: xray, disabled: organMode, key: 'X' })}
         {tool('explode', 'نمای تفکیک‌شده', st.toggleExplode, { on: explode, disabled: !ready || organMode || quiz, key: 'E' })}
