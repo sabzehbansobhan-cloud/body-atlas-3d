@@ -8,6 +8,7 @@ const BLACK = new THREE.Color('#000000')
 export default function StandaloneOrgan() {
   const key = useAtlas((s) => s.galleryOrgan)
   const selected = useAtlas((s) => s.galleryStructure)
+  const hiddenOrganStructures = useAtlas((s) => s.hiddenOrganStructures)
   const [entry, setEntry] = useState(null)
 
   useEffect(() => {
@@ -50,6 +51,7 @@ export default function StandaloneOrgan() {
     if (!entry) return
     for (const [id, list] of entry.meshes) for (const mesh of list) {
       const active = id === selected
+      mesh.visible = !hiddenOrganStructures.has(key + ':' + id)
       mesh.material.emissive.copy(active ? mesh.material.color : BLACK)
       mesh.material.emissiveIntensity = active ? 0.32 : 0
       mesh.material.opacity = !selected || active ? 1 : 0.24
@@ -57,7 +59,7 @@ export default function StandaloneOrgan() {
       mesh.material.depthWrite = !selected
       mesh.material.needsUpdate = true
     }
-  }, [entry, selected])
+  }, [entry, selected, hiddenOrganStructures, key])
 
   useEffect(() => {
     if (placement) useAtlas.getState().cameraCommand('box', placement.bounds)
