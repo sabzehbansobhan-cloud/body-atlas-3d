@@ -28,6 +28,7 @@ function Body() {
   const loaded = useRef(0) // bodies loaded so far
   const sceneVersion = useAtlas((s) => s.sceneVersion)
   const visible = useAtlas((s) => s.visible)
+  const hiddenParts = useAtlas((s) => s.hiddenParts)
   const selection = useAtlas((s) => s.selection)
   const isolate = useAtlas((s) => s.isolate)
   const xray = useAtlas((s) => s.xray)
@@ -142,11 +143,11 @@ function Body() {
   useEffect(() => {
     setLayerOpacity(layerOpacity)
     const inRegion = region ? (id) => index.partRegion.get(id) === region : null
-    applyState({ visible, selection, isolate, xray, inRegion })
+    applyState({ visible, hiddenParts, selection, isolate, xray, inRegion })
     // A selection of several pieces spreads on its own; otherwise the whole body does.
     setExplodeScope(selection && selection.kind !== 'organ' ? selection.partIds : null)
     invalidate()
-  }, [sceneVersion, visible, selection, isolate, xray, region, layerOpacity, invalidate])
+  }, [sceneVersion, visible, hiddenParts, selection, isolate, xray, region, layerOpacity, invalidate])
 
   useFrame((_, dt) => stepFx(dt))
 
