@@ -31,7 +31,7 @@ export function resetIndex() {
 export const systemBlurb = (id, body = useAtlas.getState().body) => BODIES[body].blurbs[id] ?? SYSTEM_BY_ID[id]?.blurb
 
 // Timeline steps for the current interaction; a new interaction cancels the old one.
-let timers = []
+function initialViewMode() {\n  try { return new URLSearchParams(location.search).get('view') === 'organs' ? 'organs' : 'body' } catch { return 'body' }\n}\n\nlet timers = []
 function schedule(steps) {
   timers.forEach(clearTimeout)
   timers = steps.map(([seconds, fn]) => setTimeout(fn, ms(seconds)))
@@ -187,7 +187,7 @@ function focusOn(set, get, selection, extra = {}) {
 }
 
 export const useAtlas = create((set, get) => ({
-  status: 'loading',
+  viewMode: initialViewMode(),\n  galleryOrgan: 'heart',\n  galleryStructure: null,\n  galleryReady: false,\n  galleryError: null,\n  status: 'loading',
   progress: 0,
   error: null,
   ready: false,
@@ -229,6 +229,27 @@ export const useAtlas = create((set, get) => ({
   camera: { type: 'home', n: 0 },
 
   setProgress: (progress) => set({ progress }),
+  setViewMode: (viewMode) => {
+    if (!['body', 'organs'].includes(viewMode) || viewMode === get().viewMode) return
+    release()
+    fx.explodeTarget = 0
+    set((s) => ({
+      viewMode, selection: null, organPhase: null, structureId: null, quiz: null,
+      galleryStructure: null, galleryReady: false, galleryError: null,
+      status: viewMode === 'body' ? 'loading' : s.status,
+      ready: viewMode === 'body' ? false : s.ready,
+      progress: viewMode === 'body' ? 0 : s.progress,
+      autoRotate: true, isolate: false, explode: false, hover: null,
+      camera: { type: 'home', n: s.camera.n + 1 },
+    }))
+  },
+  setGalleryOrgan: (key) => {
+    if (key !== null && !ORGANS[key]) return
+    set({ galleryOrgan: key, galleryStructure: null, galleryReady: false, galleryError: null, autoRotate: true })
+  },
+  setGalleryStructure: (id) => set((s) => ({ galleryStructure: s.galleryStructure === id ? null : id })),
+  setGalleryReady: (galleryReady) => set({ galleryReady }),
+  setGalleryError: (galleryError) => set({ galleryError }),
   setReady: () => set({ status: 'ready', ready: true }),
   setError: (error) => set({ status: 'error', error }),
   bumpScene: () => set((s) => ({ sceneVersion: s.sceneVersion + 1 })),
@@ -245,7 +266,7 @@ export const useAtlas = create((set, get) => ({
       history.replaceState(null, '', url.pathname + url.search)
     } catch {}
     set((s) => ({
-      body, status: 'loading', ready: false, progress: 0, error: null,
+      body, viewMode: 'body', status: 'loading', ready: false, progress: 0, error: null, galleryStructure: null,
       visible: defaultVisibleForBody(body), focusSystem: null, region: null, selection: null, organPhase: null, structureId: null,
       organError: null, isolate: false, explode: false, quiz: null, hover: null, layerOpacity: {},
       revealAt: MOTION.reveal.quick, camera: { type: 'home', n: s.camera.n + 1 },
