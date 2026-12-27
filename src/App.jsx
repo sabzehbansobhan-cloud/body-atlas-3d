@@ -110,9 +110,24 @@ function Tools() {
   const xray = useAtlas((s) => s.xray)
   const selection = useAtlas((s) => s.selection)
   const hiddenParts = useAtlas((s) => s.hiddenParts)
+  const hiddenOrganStructures = useAtlas((s) => s.hiddenOrganStructures)
+  const viewMode = useAtlas((s) => s.viewMode)
+  const galleryOrgan = useAtlas((s) => s.galleryOrgan)
+  const galleryStructure = useAtlas((s) => s.galleryStructure)
+  const structureId = useAtlas((s) => s.structureId)
   const hasSel = !!selection
   const organMode = selection?.kind === 'organ'
-  const selectedHidden = !!selection?.partIds?.length && selection.partIds.every((id) => hiddenParts.has(id))
+  const visibilityTarget = viewMode === 'organs'
+    ? (galleryStructure ? galleryOrgan + ':' + galleryStructure : null)
+    : organMode
+      ? (structureId ? selection.organKey + ':' + structureId : null)
+      : null
+  const selectedHidden = visibilityTarget
+    ? hiddenOrganStructures.has(visibilityTarget)
+    : !!selection?.partIds?.length && selection.partIds.every((id) => hiddenParts.has(id))
+  const canToggleVisibility = viewMode === 'organs'
+    ? !!galleryStructure
+    : organMode ? !!structureId : !!selection?.partIds?.length
   const ready = useAtlas((s) => s.ready)
   const quiz = useAtlas((s) => !!s.quiz)
   const explode = useAtlas((s) => s.explode)
@@ -133,7 +148,7 @@ function Tools() {
         {tool('fit', 'تنظیم قاب نمایش', () => st.cameraCommand(hasSel ? 'selection' : 'home'), { key: 'F' })}
       </div>
       <div className="tool-group">
-        {tool('eyeOff', selectedHidden ? 'نمایش ساختار انتخاب‌شده' : 'پنهان‌کردن ساختار انتخاب‌شده', st.toggleSelectedVisibility, { on: selectedHidden, disabled: !hasSel || organMode, key: 'V' })}
+        {tool(selectedHidden ? 'eye' : 'eyeOff', selectedHidden ? 'نمایش ساختار انتخاب‌شده' : 'پنهان‌کردن ساختار انتخاب‌شده', st.toggleSelectedVisibility, { on: selectedHidden, disabled: !canToggleVisibility, key: 'V' })}
         {tool('isolate', organMode ? 'پنهان‌کردن بدن' : 'نمایش جداگانه ساختار', st.toggleIsolate, { on: isolate, disabled: !hasSel, key: 'I' })}
         {tool('xray', 'نمای پرتو ایکس', st.toggleXray, { on: xray, disabled: organMode, key: 'X' })}
         {tool('explode', 'نمای تفکیک‌شده', st.toggleExplode, { on: explode, disabled: !ready || organMode || quiz, key: 'E' })}
