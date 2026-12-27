@@ -14,6 +14,7 @@ export default function OrganDetail() {
   const selection = useAtlas((s) => s.selection)
   const phase = useAtlas((s) => s.organPhase)
   const structureId = useAtlas((s) => s.structureId)
+  const hiddenOrganStructures = useAtlas((s) => s.hiddenOrganStructures)
   const organKey = selection?.kind === 'organ' ? selection.organKey : null
 
   const [entry, setEntry] = useState(null)
@@ -81,6 +82,7 @@ export default function OrganDetail() {
       const base = !structureId || id === structureId ? 1 : 0.22
       for (const m of list) {
         const mat = m.material
+        m.visible = !hiddenOrganStructures.has(entry.key + ':' + id)
         mat.opacity = o * base
         const see = mat.opacity < 0.999
         if (mat.transparent !== see) {
