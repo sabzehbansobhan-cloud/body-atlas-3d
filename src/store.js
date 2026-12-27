@@ -31,7 +31,11 @@ export function resetIndex() {
 export const systemBlurb = (id, body = useAtlas.getState().body) => BODIES[body].blurbs[id] ?? SYSTEM_BY_ID[id]?.blurb
 
 // Timeline steps for the current interaction; a new interaction cancels the old one.
-function initialViewMode() {\n  try { return new URLSearchParams(location.search).get('view') === 'organs' ? 'organs' : 'body' } catch { return 'body' }\n}\n\nlet timers = []
+function initialViewMode() {
+  try { return new URLSearchParams(location.search).get('view') === 'organs' ? 'organs' : 'body' } catch { return 'body' }
+}
+
+let timers = []
 function schedule(steps) {
   timers.forEach(clearTimeout)
   timers = steps.map(([seconds, fn]) => setTimeout(fn, ms(seconds)))
@@ -187,7 +191,12 @@ function focusOn(set, get, selection, extra = {}) {
 }
 
 export const useAtlas = create((set, get) => ({
-  viewMode: initialViewMode(),\n  galleryOrgan: 'heart',\n  galleryStructure: null,\n  galleryReady: false,\n  galleryError: null,\n  status: 'loading',
+  viewMode: initialViewMode(),
+  galleryOrgan: 'heart',
+  galleryStructure: null,
+  galleryReady: false,
+  galleryError: null,
+  status: 'loading',
   progress: 0,
   error: null,
   ready: false,
