@@ -186,13 +186,15 @@ function Turntable() {
 }
 
 function Caption() {
+  const viewMode = useAtlas((s) => s.viewMode)
+  const galleryOrgan = useAtlas((s) => s.galleryOrgan)
   const selection = useAtlas((s) => s.selection)
   const focusSystem = useAtlas((s) => s.focusSystem)
   const revealAt = useAtlas((s) => s.revealAt)
   const quiz = useAtlas((s) => s.quiz)
   const region = useAtlas((s) => s.region)
   const explode = useAtlas((s) => s.explode)
-  let text = 'بدن را بچرخانید؛ با انتخاب هر بخش، اطلاعات آن نمایش داده می‌شود.'
+  let text = viewMode === 'organs' ? (galleryOrgan ? 'مدل مستقل اندام را بچرخانید و برای دیدن توضیحات، ساختارهای آن را انتخاب کنید.' : 'برای شروع، یک اندام را از فهرست انتخاب کنید.') : 'بدن را بچرخانید؛ با انتخاب هر بخش، اطلاعات آن نمایش داده می‌شود.'
   if (quiz && quiz.state !== 'done') text = quiz.state === 'ask' || quiz.state === 'wrong'
     ? `Find the ${fa(quiz.rounds[quiz.i].title.toLowerCase())}.` : quiz.state === 'right' ? 'Found it.' : 'Here it is.'
   else if (selection?.kind === 'organ') text = ORGANS[selection.organKey].caption
@@ -208,10 +210,11 @@ function Caption() {
 }
 
 function Loader() {
+  const viewMode = useAtlas((s) => s.viewMode)
   const status = useAtlas((s) => s.status)
   const progress = useAtlas((s) => s.progress)
   const error = useAtlas((s) => s.error)
-  if (status === 'ready') return null
+  if (viewMode === 'organs' || status === 'ready') return null
   return (
     <div className="loader" role="status" aria-live="polite">
       {status === 'error' ? (
@@ -397,6 +400,7 @@ export default function App() {
   useTheme()
   useHashLink()
   const panels = useAtlas((s) => s.panels)
+  const viewMode = useAtlas((s) => s.viewMode)
   const body = useAtlas((s) => s.body)
   const setBody = useAtlas((s) => s.setBody)
 
@@ -405,11 +409,10 @@ export default function App() {
       <Sidebar />
       <main className="stage">
         <StageBoundary><Stage /></StageBoundary>
-        <Pins />
-        <QuickPicks />
+        {viewMode === 'body' && <><Pins /><QuickPicks /></>}
         <Tools />
         <PanelToggles />
-        <Loader />
+        {viewMode === 'body' && <Loader />}
         <div className="stage-foot">
           <ExplodeBar />
           <Turntable />
@@ -418,12 +421,12 @@ export default function App() {
       </main>
       <div className="right">
         <header className="topbar">
-          <SearchBox />
+          {viewMode === 'body' && <SearchBox />}
           <TopActions />
         </header>
         <Panel />
       </div>
-      <HoverLabel />
+      {viewMode === 'body' && <HoverLabel />}
       <HelpSheet />
     </div>
   )
