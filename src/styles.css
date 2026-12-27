@@ -116,9 +116,22 @@ button:disabled { cursor: default; opacity: .45; }
 .body-switch button:hover:not(.is-on) { background: var(--soft); }
 .body-switch button.is-on { background: var(--accent); color: var(--accent-ink); }
 .side-nav { display: flex; flex-direction: column; gap: 2px; min-height: 0; flex: 1; }
-.organ-catalog-nav .nav-scroll { padding-bottom: 12px; }
-.organ-catalog-nav .nav-row { width: 100%; }
-.organ-catalog-nav .system-row { min-height: 48px; }
+.organ-catalog-nav .nav-scroll {
+  display: flex; flex-flow: row wrap; align-content: flex-start; align-items: flex-start;
+  gap: 6px; padding: 4px 2px 12px;
+}
+.organ-catalog-nav .nav-row { width: auto; }
+.organ-catalog-nav .system-row {
+  flex: 0 0 auto; width: max-content; max-width: 100%; min-height: 30px;
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 0; padding: 5px 10px; border: 1px solid var(--line); border-radius: 7px;
+}
+.organ-catalog-nav .system-row .swatch,
+.organ-catalog-nav .system-row .nav-sub { display: none; }
+.organ-catalog-nav .system-row .nav-text { width: auto; min-width: 0; }
+.organ-catalog-nav .system-row .nav-title {
+  display: block; font-size: 12px; line-height: 1.25; white-space: nowrap;
+}
 .nav-scroll {
   overflow-y: auto; min-height: 0; flex: 1; margin-right: -6px; padding-right: 6px; padding-bottom: 18px; scrollbar-width: thin;
   -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
