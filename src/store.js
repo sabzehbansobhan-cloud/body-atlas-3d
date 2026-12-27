@@ -203,7 +203,8 @@ export const useAtlas = create((set, get) => ({
   body: initialBody(), // 'male' | 'female', see bodies.js
 
   visible: defaultVisibleForBody(initialBody()),
-  hiddenParts: new Set(), // individually hidden structures; toggled from the side toolbar
+  hiddenParts: new Set(), // individually hidden body structures
+  hiddenOrganStructures: new Set(), // keys combine organ and structure IDs
   focusSystem: null,
   // { kind: 'part' | 'concept' | 'featured' | 'organ', name, partIds, system, featured?, organKey? }
   selection: null,
@@ -430,6 +431,18 @@ export const useAtlas = create((set, get) => ({
 
   toggleIsolate: () => set((s) => ({ isolate: s.selection ? !s.isolate : false })),
   toggleSelectedVisibility: () => set((s) => {
+    const organTarget = s.viewMode === 'organs'
+      ? (s.galleryStructure ? s.galleryOrgan + ':' + s.galleryStructure : null)
+      : s.selection?.kind === 'organ' && s.structureId
+        ? s.selection.organKey + ':' + s.structureId
+        : null
+    if (organTarget) {
+      const hiddenOrganStructures = new Set(s.hiddenOrganStructures)
+      hiddenOrganStructures.has(organTarget)
+        ? hiddenOrganStructures.delete(organTarget)
+        : hiddenOrganStructures.add(organTarget)
+      return { hiddenOrganStructures }
+    }
     const ids = s.selection?.kind !== 'organ' ? (s.selection?.partIds ?? []) : []
     if (!ids.length) return {}
     const hiddenParts = new Set(s.hiddenParts)
