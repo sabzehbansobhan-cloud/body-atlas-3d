@@ -344,21 +344,22 @@ export function stepFx(dt) {
 }
 
 /** Apply visibility + material for the current UI state. `inRegion(partId)` filters by body region. */
-export function applyState({ visible, selection, isolate, xray: xrayOn, inRegion }) {
+export function applyState({ visible, hiddenParts = new Set(), selection, isolate, xray: xrayOn, inRegion }) {
   const selected = selection ? new Set(selection.partIds) : null
   const organMode = selection?.kind === 'organ'
   for (const [id, m] of meshes) {
     const sys = m.userData.system
     const isSel = !!selected?.has(id)
+    const isHidden = hiddenParts.has(id)
     const shown = visible.has(sys) && (!inRegion || inRegion(id))
-    const inBody = shown && !isSel && !(selected && isolate)
-    // Selected pieces draw on their own (glow); everything else is drawn by its system's batch.
-    m.visible = isSel
+    const inBody = shown && !isSel && !isHidden && !(selected && isolate)
+    // Selected pieces draw on their own (glow); individually hidden pieces stay out of both render paths.
+    m.visible = isSel && !isHidden
     m.material = glow[sys]
-    m.userData.shown = isSel || inBody
+    m.userData.shown = !isHidden && (isSel || inBody)
     m.userData.ghost = !!selected && !isSel
     // Hidden meshes leave layer 0 so the raycaster skips them entirely.
-    m.layers.set(organMode ? (isSel ? LAYER.context : LAYER.hidden) : m.userData.shown ? LAYER.pick : LAYER.hidden)
+    m.layers.set(organMode ? (isSel && !isHidden ? LAYER.context : LAYER.hidden) : m.userData.shown ? LAYER.pick : LAYER.hidden)
     const b = batches[sys]
     if (b && instance.has(id)) b.setVisibleAt(instance.get(id), inBody)
   }
