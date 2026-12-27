@@ -130,7 +130,13 @@ function Body() {
         if (err.name !== 'AbortError') setError(err.message)
       }
     })()
-    return () => abort.abort()
+    return () => {
+      abort.abort()
+      // The reference-body meshes live outside React. Remove them when leaving
+      // the body view so they cannot remain behind the standalone organ model.
+      resetModel()
+      resetIndex()
+    }
   }, [body])
 
   useEffect(() => {
@@ -381,6 +387,7 @@ function DrawStats() {
 
 export default function Stage() {
   const hq = useAtlas((s) => s.hq)
+  const viewMode = useAtlas((s) => s.viewMode)
   return (
     <Canvas
       className="stage-canvas"
@@ -389,11 +396,17 @@ export default function Stage() {
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
     >
       <Lights />
-      <Body />
-      <OrganDetail />
+      {viewMode === 'body' ? (
+        <>
+          <Body />
+          <OrganDetail />
+          <PinProjector />
+        </>
+      ) : (
+        <StandaloneOrgan />
+      )}
       <FloorShadow />
       <Rig />
-      <PinProjector />
       <Suspense fallback={null}>{hq && <Effects />}</Suspense>
       <DrawStats />
       <Snapshot />
