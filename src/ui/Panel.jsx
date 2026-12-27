@@ -240,6 +240,60 @@ function SelectionView({ sel }) {
   )
 }
 
+function OrganGalleryPanel() {
+  const key = useAtlas((s) => s.galleryOrgan)
+  const selected = useAtlas((s) => s.galleryStructure)
+  const ready = useAtlas((s) => s.galleryReady)
+  const error = useAtlas((s) => s.galleryError)
+  const organ = key ? ORGANS[key] : null
+  const { setGalleryOrgan, setGalleryStructure } = useAtlas.getState()
+  if (!organ) return (
+    <>
+      <div className="eyebrow">بخش سوم اطلس</div>
+      <h1 className="title is-long">دستگاه‌ها و اندام‌ها</h1>
+      <p className="lede">یک اندام را از فهرست انتخاب کنید تا مدل مستقل سه‌بعدی آن نمایش داده شود.</p>
+    </>
+  )
+  const groups = new Map()
+  for (const item of organ.model.structures) {
+    if (!groups.has(item.group)) groups.set(item.group, [])
+    groups.get(item.group).push(item)
+  }
+  const structure = organ.model.structures.find((item) => item.id === selected)
+  return (
+    <>
+      <div className="eyebrow-row">
+        <button className="back-btn" onClick={() => setGalleryOrgan(null)} aria-label="بازگشت به فهرست اندام‌ها">
+          <Icon name="arrow" size={15} className="flip" /> فهرست اندام‌ها
+        </button>
+        <div className="eyebrow">{organ.latin}</div>
+      </div>
+      <h1 className="title">{fa(organ.title)}</h1>
+      <div className="tags">{organ.tags.map((tag) => <span key={tag}>{fa(tag)}</span>)}</div>
+      <p className="lede">{fa(organ.text)}</p>
+      {structure && <div className="structure-card" key={structure.id} style={{ '--c': structure.color }}>
+        <div className="eyebrow">{fa(structure.group)}</div>
+        <h3><span className="chip-dot" />{fa(structure.label)}</h3>
+        <p>{fa(structure.description)}</p>
+      </div>}
+      {error && <p className="organ-error">{error}</p>}
+      <section className="block">
+        <h2>ساختارهای مدل</h2>
+        <p className="hint">{ready ? 'روی مدل یا نام هر ساختار بزنید تا برجسته شود.' : 'در حال بارگذاری مدل سه‌بعدی…'}</p>
+        {[...groups].map(([group, list]) => <div className="group" key={group}>
+          <div className="group-name">{fa(group)}</div>
+          <div className="chips">{list.map((item) => <button key={item.id}
+            className={`chip struct ${item.id === selected ? 'is-on' : ''}`}
+            style={{ '--c': item.color }} disabled={!ready} aria-pressed={item.id === selected}
+            onClick={() => setGalleryStructure(item.id)}><span className="chip-dot" />{fa(item.label)}</button>)}</div>
+        </div>)}
+      </section>
+      <Facts rows={organ.facts} />
+      <p className="credit">مدل سه‌بعدی: <a href={organ.model.attribution.source} target="_blank" rel="noreferrer">{organ.model.attribution.credit}</a></p>
+    </>
+  )
+}
+
 function OrganPanel({ sel }) {
   const organ = ORGANS[sel.organKey]
   const model = organ.model
@@ -369,6 +423,7 @@ export default function Panel() {
   const focusSystem = useAtlas((s) => s.focusSystem)
   const revealAt = useAtlas((s) => s.revealAt)
   const quiz = useAtlas((s) => s.quiz)
+  const viewMode = useAtlas((s) => s.viewMode)
   const region = useAtlas((s) => s.region)
   const key = quiz ? `quiz-${quiz.i}-${quiz.state === 'done'}` : selection
     ? selection.kind === 'organ' ? `organ-${selection.organKey}` : selection.name
@@ -379,6 +434,7 @@ export default function Panel() {
     '--reveal-stagger': `${REDUCED ? 0 : MOTION.reveal.stagger}s`,
     '--reveal-dur': `${REDUCED ? 0.01 : MOTION.reveal.duration}s`,
   }
+  if (viewMode === 'organs') return <aside className="panel" key="organ-catalog" style={style}><OrganGalleryPanel /></aside>
   return (
     <aside className="panel" key={key} style={style}>
       {quiz ? <QuizPanel quiz={quiz} />
