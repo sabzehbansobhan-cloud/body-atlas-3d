@@ -258,7 +258,7 @@
   },
   "brain": {
     "name": "مغز",
-    "src": "organs/brain-fa.glb",
+    "src": "models/organs/brain-fa.glb",
     "bytes": 11995828,
     "upstream": "https://cdn.jsdelivr.net/gh/organui/brain-3d@e2f8c172716d8f4e8db6080b7d23f38fabe3add8/public/models/brain.glb",
     "defaultView": "Anterior",
