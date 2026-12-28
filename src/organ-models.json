@@ -4134,8 +4134,8 @@
   },
   "intestines": {
     "name": "روده‌ها",
-    "src": "organs/intestines.glb",
-    "bytes": 2366084,
+    "src": "models/organs/intestines-complete.glb",
+    "bytes": 2312176,
     "upstream": "https://cdn.jsdelivr.net/gh/organui/intestines-3d@8386b2327715f32b2ec62b403b94a3e5f6a307e2/public/models/intestines.glb",
     "defaultView": "Anterior",
     "views": [
