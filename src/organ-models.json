@@ -3065,9 +3065,8 @@
   },
   "stomach": {
     "name": "معده",
-    "src": "organs/stomach.glb",
-    "bytes": 1161368,
-    "upstream": "https://cdn.jsdelivr.net/gh/organui/stomach-3d@a945af4e28cc37da63143c685293e7dae7e7f6d5/public/models/stomach.glb",
+    "src": "models/organs/stomach-complete.glb",
+    "bytes": 4994240,
     "defaultView": "Anterior",
     "views": [
       {
@@ -3097,74 +3096,136 @@
     ],
     "structures": [
       {
-        "id": "stomach",
-        "label": "معده",
-        "group": "دستگاه گوارش",
-        "color": "#d39a86",
-        "description": "معده بخشی از دستگاه گوارش است و در جابه‌جایی غذا، گوارش آن یا جذب مواد مغذی و آب مشارکت می‌کند."
+        "id": "stomach_front_serosa",
+        "label": "پوشش سروزی جلویی معده",
+        "group": "دیوارهٔ معده",
+        "color": "#d6a18d",
+        "description": "لایهٔ بیرونی دیوارهٔ معده در سطح قدامی."
       },
       {
-        "id": "esophagus",
-        "label": "بخش پایینی مری",
-        "group": "دستگاه گوارش",
+        "id": "stomach_front_muscle_longitudinal",
+        "label": "لایهٔ عضلانی طولی جلویی",
+        "group": "لایه‌های عضلانی",
+        "color": "#bd776c",
+        "description": "لایهٔ طولی ماهیچهٔ صاف در دیوارهٔ معده."
+      },
+      {
+        "id": "stomach_front_muscle_circular",
+        "label": "لایهٔ عضلانی حلقوی جلویی",
+        "group": "لایه‌های عضلانی",
+        "color": "#c98573",
+        "description": "لایهٔ حلقوی ماهیچهٔ صاف در دیوارهٔ معده."
+      },
+      {
+        "id": "stomach_front_muscle_oblique",
+        "label": "لایهٔ عضلانی مورب جلویی",
+        "group": "لایه‌های عضلانی",
+        "color": "#a96560",
+        "description": "لایهٔ مورب ماهیچهٔ صاف که به حرکات مخلوط‌کنندهٔ معده کمک می‌کند."
+      },
+      {
+        "id": "stomach_front_submucosa",
+        "label": "زیرمخاط جلویی معده",
+        "group": "دیوارهٔ معده",
+        "color": "#e0bd9b",
+        "description": "لایهٔ بافت همبند زیر مخاط که رگ‌ها و اعصاب را در بر می‌گیرد."
+      },
+      {
+        "id": "stomach_front_mucosa",
+        "label": "مخاط جلویی معده",
+        "group": "دیوارهٔ معده",
+        "color": "#d98d83",
+        "description": "داخلی‌ترین لایهٔ دیوارهٔ معده که سطح داخلی و غدد معدی را می‌سازد."
+      },
+      {
+        "id": "stomach_back_serosa",
+        "label": "پوشش سروزی پشتی معده",
+        "group": "دیوارهٔ معده",
+        "color": "#c99283",
+        "description": "لایهٔ بیرونی دیوارهٔ معده در سطح خلفی."
+      },
+      {
+        "id": "stomach_back_muscle_longitudinal",
+        "label": "لایهٔ عضلانی طولی پشتی",
+        "group": "لایه‌های عضلانی",
+        "color": "#b8756c",
+        "description": "لایهٔ طولی ماهیچهٔ صاف در سطح خلفی معده."
+      },
+      {
+        "id": "stomach_back_muscle_circular",
+        "label": "لایهٔ عضلانی حلقوی پشتی",
+        "group": "لایه‌های عضلانی",
+        "color": "#c17f70",
+        "description": "لایهٔ حلقوی ماهیچهٔ صاف در سطح خلفی معده."
+      },
+      {
+        "id": "stomach_back_muscle_oblique",
+        "label": "لایهٔ عضلانی مورب پشتی",
+        "group": "لایه‌های عضلانی",
+        "color": "#a96b65",
+        "description": "لایهٔ مورب ماهیچهٔ صاف در سطح خلفی معده."
+      },
+      {
+        "id": "stomach_back_submucosa",
+        "label": "زیرمخاط پشتی معده",
+        "group": "دیوارهٔ معده",
+        "color": "#d7b391",
+        "description": "لایهٔ بافت همبند زیر مخاط در سطح خلفی معده."
+      },
+      {
+        "id": "stomach_back_mucosa",
+        "label": "مخاط پشتی معده",
+        "group": "دیوارهٔ معده",
+        "color": "#d28b80",
+        "description": "لایهٔ داخلی دیوارهٔ معده در سطح خلفی."
+      },
+      {
+        "id": "pyloric_sphincter",
+        "label": "اسفنکتر پیلور",
+        "group": "دریچه‌ها و اسفنکترها",
+        "color": "#e0b56e",
+        "description": "حلقهٔ عضلانی خروجی معده که عبور محتویات به دوازدهه را تنظیم می‌کند."
+      },
+      {
+        "id": "lower_esophageal_sphincter",
+        "label": "اسفنکتر تحتانی مری",
+        "group": "دریچه‌ها و اسفنکترها",
+        "color": "#d5a56f",
+        "description": "ناحیهٔ فشار بالای انتهای مری که به جلوگیری از برگشت محتویات معده کمک می‌کند."
+      },
+      {
+        "id": "esophagus_wall",
+        "label": "دیوارهٔ مری",
+        "group": "مری و محل اتصال",
         "color": "#c58b7d",
-        "description": "بخش پایینی مری بخشی از دستگاه گوارش است و در جابه‌جایی غذا، گوارش آن یا جذب مواد مغذی و آب مشارکت می‌کند."
+        "description": "بخش پایینی دیوارهٔ مری که به معده متصل می‌شود."
+      },
+      {
+        "id": "esophagus_mucosa",
+        "label": "مخاط مری",
+        "group": "مری و محل اتصال",
+        "color": "#dfa99a",
+        "description": "لایهٔ مخاطی پوشانندهٔ سطح داخلی مری."
+      },
+      {
+        "id": "gastroesophageal_junction",
+        "label": "محل اتصال مری به معده",
+        "group": "مری و محل اتصال",
+        "color": "#c97d70",
+        "description": "ناحیهٔ گذار میان انتهای مری و ورودی معده."
       },
       {
         "id": "duodenum",
         "label": "دوازدهه",
-        "group": "دستگاه گوارش",
+        "group": "رودهٔ باریک",
         "color": "#d9b27f",
-        "description": "دوازدهه بخشی از دستگاه گوارش است و در جابه‌جایی غذا، گوارش آن یا جذب مواد مغذی و آب مشارکت می‌کند."
-      },
-      {
-        "id": "celiac-trunk",
-        "label": "تنهٔ شکمی",
-        "group": "سرخرگ‌ها",
-        "color": "#b8574f",
-        "description": "تنهٔ شکمی بخشی از دستگاه گوارش است و در جابه‌جایی غذا، گوارش آن یا جذب مواد مغذی و آب مشارکت می‌کند."
-      },
-      {
-        "id": "left-gastric-artery",
-        "label": "سرخرگ معدی چپ",
-        "group": "سرخرگ‌ها",
-        "color": "#cc6f62",
-        "description": "سرخرگ معدی چپ بخشی از دستگاه گوارش است و در جابه‌جایی غذا، گوارش آن یا جذب مواد مغذی و آب مشارکت می‌کند."
-      },
-      {
-        "id": "splenic-artery",
-        "label": "سرخرگ طحالی",
-        "group": "سرخرگ‌ها",
-        "color": "#a9514c",
-        "description": "سرخرگ طحالی بخشی از دستگاه گوارش است و در جابه‌جایی غذا، گوارش آن یا جذب مواد مغذی و آب مشارکت می‌کند."
-      },
-      {
-        "id": "common-hepatic-artery",
-        "label": "سرخرگ کبدی مشترک",
-        "group": "سرخرگ‌ها",
-        "color": "#d9826a",
-        "description": "سرخرگ کبدی مشترک بخشی از دستگاه گوارش است و در جابه‌جایی غذا، گوارش آن یا جذب مواد مغذی و آب مشارکت می‌کند."
-      },
-      {
-        "id": "spleen",
-        "label": "طحال",
-        "group": "اندام‌های مجاور",
-        "color": "#8d6a86",
-        "description": "طحال بخشی از دستگاه گوارش است و در جابه‌جایی غذا، گوارش آن یا جذب مواد مغذی و آب مشارکت می‌کند."
-      },
-      {
-        "id": "pancreas",
-        "label": "لوزالمعده",
-        "group": "اندام‌های مجاور",
-        "color": "#e2c48f",
-        "description": "لوزالمعده بخشی از دستگاه گوارش است و در جابه‌جایی غذا، گوارش آن یا جذب مواد مغذی و آب مشارکت می‌کند."
+        "description": "نخستین بخش رودهٔ باریک که از پیلور معده آغاز می‌شود."
       }
     ],
     "attribution": {
-      "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan",
-      "license": "CC BY-SA 2.1 JP",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en",
-      "source": "https://github.com/organui/stomach-3d/blob/a945af4e28cc37da63143c685293e7dae7e7f6d5/public/models/ATTRIBUTION.md"
+      "credit": "مدل سه‌بعدی معدهٔ stomach-complete.glb بارگذاری‌شده توسط کاربر در مخزن پروژه.",
+      "source": "public/models/organs/stomach-complete.glb",
+      "license": "اطلاعات مجوز و منبع اصلی مدل از ارائه‌دهندهٔ فایل دریافت و تکمیل شود."
     },
     "size": [
       3.609868049621582,
