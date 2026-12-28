@@ -3065,8 +3065,8 @@
   },
   "stomach": {
     "name": "معده",
-    "src": "models/organs/stomach-complete (2).glb",
-    "bytes": 4520884,
+    "src": "models/organs/stomach-v2.glb",
+    "bytes": 5369324,
     "defaultView": "Anterior",
     "views": [
       {
