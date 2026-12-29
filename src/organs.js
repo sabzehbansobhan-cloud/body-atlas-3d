@@ -11,13 +11,6 @@ export const ORGANS = {
     facts: [['ruler', 'Diameter', '≈ 24 mm'], ['layers', 'Wall layers', 'Three'], ['link', 'Muscles moving it', 'Six']],
     caption: "دوربینی که با هر پلک‌زدن تازه می‌شود.",
   },
-  gallbladder: {
-    title: 'کیسهٔ صفرا', latin: 'Vesica biliaris', system: 'digestive', concepts: ['gallbladder'],
-    tags: ['Organ', 'Bile store'],
-    text: "کیسه‌ای کوچک و گلابی‌شکل در زیر کبد است. صفرا را ذخیره و غلیظ می‌کند و پس از خوردن غذای چرب، آن را به روده می‌فرستد.",
-    facts: [['flow', 'Holds', '≈ 50 mL of bile'], ['ruler', 'Length', '≈ 8 cm']],
-    caption: "کیسه‌ای کوچک برای نگهداری صفرا.",
-  },
   larynx: {
     title: 'حنجره', latin: 'Larynx', system: 'respiratory',
     concepts: ['thyroid cartilage', 'cricoid cartilage', 'epiglottis', 'muscle of larynx', 'ligament of larynx'],
@@ -69,7 +62,7 @@ export const ORGANS = {
     caption: "دو پالایشگر کوچک برای تصفیهٔ خون.",
   },
   liver: {
-    title: 'کبد', latin: 'Hepar', system: 'digestive', concepts: ['liver'],
+    title: 'کبد و کیسه صفرا', latin: 'Hepar', system: 'digestive', concepts: ['liver'],
     tags: ['Organ', 'Metabolism'],
     text: "بزرگ‌ترین اندام داخلی بدن است و زیر دیافراگم در سمت راست قرار دارد. مواد مغذی را پردازش می‌کند، صفرا و پروتئین می‌سازد و مواد زیان‌آور را از خون پاک‌سازی می‌کند.",
     facts: [['ruler', 'Mass', '≈ 1.5 kg'], ['spark', 'Jobs', '500+ functions'], ['flow', 'Superpower', 'Regrows itself']],
