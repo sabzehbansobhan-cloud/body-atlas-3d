@@ -75,6 +75,13 @@ export const ORGANS = {
     facts: [['ruler', 'Small intestine', '≈ 6 m'], ['ruler', 'Large intestine', '≈ 1.5 m']],
     caption: "لوله‌ای بلند که برای جاگرفتن در شکم تاخورده است.",
   },
+  spinalCord: {
+    title: 'نخاع', latin: 'Medulla spinalis', system: 'nervous',
+    tags: ['Organ', 'Central nervous system', 'Spinal cord'],
+    text: "نخاع بخشی از دستگاه عصبی مرکزی است که درون کانال مهره‌ای قرار دارد. پیام‌های عصبی را میان مغز و بدن منتقل می‌کند و در برخی بازتاب‌های عصبی نقش دارد.",
+    facts: [['layers', 'Main regions', 'Cervical · Thoracic · Lumbar · Sacral'], ['link', 'Connected structures', 'Spinal nerve roots']],
+    caption: "مسیر ارتباطی مغز با بخش‌های گوناگون بدن.",
+  },
   brain: {
     title: 'مغز', latin: 'Encephalon', system: 'nervous', concepts: ['brain'],
     tags: ['Organ', 'Control centre'],
