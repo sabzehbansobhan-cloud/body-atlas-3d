@@ -4563,5 +4563,283 @@
       2.4923200607299805,
       0.8261439800262451
     ]
+  },
+  "spinalCord": {
+    "name": "نخاع",
+    "src": "models/organs/spinal-cord-v3.glb",
+    "bytes": 4892452,
+    "defaultView": "Anterior",
+    "views": [
+      {
+        "name": "نمای قدامی",
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "نمای خلفی",
+        "direction": [
+          0,
+          0,
+          -1
+        ]
+      },
+      {
+        "name": "نمای جانبی چپ",
+        "direction": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "نمای جانبی راست",
+        "direction": [
+          -1,
+          0,
+          0
+        ]
+      }
+    ],
+    "structures": [
+      {
+        "id": "white_matter_C1",
+        "label": "مادهٔ سفید مهرهٔ گردنی C1",
+        "group": "نخاع گردنی",
+        "color": "#c87863",
+        "description": "بخش مادهٔ سفید در سطح C1."
+      },
+      {
+        "id": "white_matter_C2",
+        "label": "مادهٔ سفید مهرهٔ گردنی C2",
+        "group": "نخاع گردنی",
+        "color": "#879eae",
+        "description": "بخش مادهٔ سفید در سطح C2."
+      },
+      {
+        "id": "white_matter_C3",
+        "label": "مادهٔ سفید مهرهٔ گردنی C3",
+        "group": "نخاع گردنی",
+        "color": "#d4a777",
+        "description": "بخش مادهٔ سفید در سطح C3."
+      },
+      {
+        "id": "white_matter_C4",
+        "label": "مادهٔ سفید مهرهٔ گردنی C4",
+        "group": "نخاع گردنی",
+        "color": "#9b8d83",
+        "description": "بخش مادهٔ سفید در سطح C4."
+      },
+      {
+        "id": "white_matter_C5",
+        "label": "مادهٔ سفید مهرهٔ گردنی C5",
+        "group": "نخاع گردنی",
+        "color": "#c87863",
+        "description": "بخش مادهٔ سفید در سطح C5."
+      },
+      {
+        "id": "white_matter_C6",
+        "label": "مادهٔ سفید مهرهٔ گردنی C6",
+        "group": "نخاع گردنی",
+        "color": "#879eae",
+        "description": "بخش مادهٔ سفید در سطح C6."
+      },
+      {
+        "id": "white_matter_C7",
+        "label": "مادهٔ سفید مهرهٔ گردنی C7",
+        "group": "نخاع گردنی",
+        "color": "#d4a777",
+        "description": "بخش مادهٔ سفید در سطح C7."
+      },
+      {
+        "id": "white_matter_C8",
+        "label": "مادهٔ سفید مهرهٔ گردنی C8",
+        "group": "نخاع گردنی",
+        "color": "#9b8d83",
+        "description": "بخش مادهٔ سفید در سطح C8."
+      },
+      {
+        "id": "white_matter_T1",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T1",
+        "group": "نخاع سینه‌ای",
+        "color": "#c87863",
+        "description": "بخش مادهٔ سفید در سطح T1."
+      },
+      {
+        "id": "white_matter_T2",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T2",
+        "group": "نخاع سینه‌ای",
+        "color": "#879eae",
+        "description": "بخش مادهٔ سفید در سطح T2."
+      },
+      {
+        "id": "white_matter_T3",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T3",
+        "group": "نخاع سینه‌ای",
+        "color": "#d4a777",
+        "description": "بخش مادهٔ سفید در سطح T3."
+      },
+      {
+        "id": "white_matter_T4",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T4",
+        "group": "نخاع سینه‌ای",
+        "color": "#9b8d83",
+        "description": "بخش مادهٔ سفید در سطح T4."
+      },
+      {
+        "id": "white_matter_T5",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T5",
+        "group": "نخاع سینه‌ای",
+        "color": "#c87863",
+        "description": "بخش مادهٔ سفید در سطح T5."
+      },
+      {
+        "id": "white_matter_T6",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T6",
+        "group": "نخاع سینه‌ای",
+        "color": "#879eae",
+        "description": "بخش مادهٔ سفید در سطح T6."
+      },
+      {
+        "id": "white_matter_T7",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T7",
+        "group": "نخاع سینه‌ای",
+        "color": "#d4a777",
+        "description": "بخش مادهٔ سفید در سطح T7."
+      },
+      {
+        "id": "white_matter_T8",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T8",
+        "group": "نخاع سینه‌ای",
+        "color": "#9b8d83",
+        "description": "بخش مادهٔ سفید در سطح T8."
+      },
+      {
+        "id": "white_matter_T9",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T9",
+        "group": "نخاع سینه‌ای",
+        "color": "#c87863",
+        "description": "بخش مادهٔ سفید در سطح T9."
+      },
+      {
+        "id": "white_matter_T10",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T10",
+        "group": "نخاع سینه‌ای",
+        "color": "#879eae",
+        "description": "بخش مادهٔ سفید در سطح T10."
+      },
+      {
+        "id": "white_matter_T11",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T11",
+        "group": "نخاع سینه‌ای",
+        "color": "#d4a777",
+        "description": "بخش مادهٔ سفید در سطح T11."
+      },
+      {
+        "id": "white_matter_T12",
+        "label": "مادهٔ سفید مهرهٔ سینه‌ای T12",
+        "group": "نخاع سینه‌ای",
+        "color": "#9b8d83",
+        "description": "بخش مادهٔ سفید در سطح T12."
+      },
+      {
+        "id": "white_matter_L1",
+        "label": "مادهٔ سفید مهرهٔ کمری L1",
+        "group": "نخاع کمری",
+        "color": "#c87863",
+        "description": "بخش مادهٔ سفید در سطح L1."
+      },
+      {
+        "id": "white_matter_L2",
+        "label": "مادهٔ سفید مهرهٔ کمری L2",
+        "group": "نخاع کمری",
+        "color": "#879eae",
+        "description": "بخش مادهٔ سفید در سطح L2."
+      },
+      {
+        "id": "white_matter_L3",
+        "label": "مادهٔ سفید مهرهٔ کمری L3",
+        "group": "نخاع کمری",
+        "color": "#d4a777",
+        "description": "بخش مادهٔ سفید در سطح L3."
+      },
+      {
+        "id": "white_matter_L4",
+        "label": "مادهٔ سفید مهرهٔ کمری L4",
+        "group": "نخاع کمری",
+        "color": "#9b8d83",
+        "description": "بخش مادهٔ سفید در سطح L4."
+      },
+      {
+        "id": "white_matter_L5",
+        "label": "مادهٔ سفید مهرهٔ کمری L5",
+        "group": "نخاع کمری",
+        "color": "#c87863",
+        "description": "بخش مادهٔ سفید در سطح L5."
+      },
+      {
+        "id": "conus_medullaris",
+        "label": "مخروط انتهایی نخاع",
+        "group": "انتهای نخاع",
+        "color": "#879eae",
+        "description": "انتهای مخروطی‌شکل نخاع."
+      },
+      {
+        "id": "grey_matter",
+        "label": "مادهٔ خاکستری نخاع",
+        "group": "بافت نخاع",
+        "color": "#d4a777",
+        "description": "بخش مرکزی نخاع که شامل جسم سلولی نورون‌هاست."
+      },
+      {
+        "id": "central_canal",
+        "label": "مجرای مرکزی نخاع",
+        "group": "ساختارهای درونی",
+        "color": "#9b8d83",
+        "description": "مجرای باریک مرکزی نخاع."
+      },
+      {
+        "id": "filum_terminale",
+        "label": "رشتهٔ انتهایی",
+        "group": "انتهای نخاع",
+        "color": "#c87863",
+        "description": "رشته‌ای ظریف که از انتهای مخروط نخاعی امتداد می‌یابد."
+      },
+      {
+        "id": "anterior_roots",
+        "label": "ریشه‌های قدامی اعصاب نخاعی",
+        "group": "ریشه‌های عصبی",
+        "color": "#879eae",
+        "description": "ریشه‌های حرکتی اعصاب نخاعی."
+      },
+      {
+        "id": "posterior_roots",
+        "label": "ریشه‌های خلفی اعصاب نخاعی",
+        "group": "ریشه‌های عصبی",
+        "color": "#d4a777",
+        "description": "ریشه‌های حسی اعصاب نخاعی."
+      },
+      {
+        "id": "dorsal_root_ganglia",
+        "label": "گانگلیون‌های ریشهٔ خلفی",
+        "group": "ریشه‌های عصبی",
+        "color": "#9b8d83",
+        "description": "گره‌های عصبی حاوی جسم سلولی نورون‌های حسی."
+      },
+      {
+        "id": "spinal_nerves",
+        "label": "اعصاب نخاعی",
+        "group": "اعصاب محیطی",
+        "color": "#c87863",
+        "description": "اعصاب جفتی متصل به نخاع."
+      }
+    ],
+    "attribution": {
+      "credit": "مدل سه‌بعدی نخاع بارگذاری‌شده در مخزن پروژه.",
+      "source": "public/models/organs/spinal-cord-v3.glb",
+      "license": "مجوز و منبع اصلی مدل باید مطابق اطلاعات ارائه‌دهندهٔ فایل درج شود."
+    }
   }
 }
