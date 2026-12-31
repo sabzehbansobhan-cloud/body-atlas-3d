@@ -3178,7 +3178,7 @@
     ]
   },
   "kidneys": {
-    "name": "کلیه چپ",
+    "name": "کلیه",
     "src": "models/organs/kidney-complete.glb",
     "bytes": 3767360,
     "upstream": "https://cdn.jsdelivr.net/gh/organui/kidneys-3d@880b7c9cdf9f2272eee7741b01ccb34454adb30c/public/models/kidneys.glb",
@@ -4090,8 +4090,8 @@
   },
   "bladder": {
     "name": "مثانه",
-    "src": "organs/bladder.glb",
-    "bytes": 1817148,
+    "src": "models/organs/bladder-complete.glb",
+    "bytes": 3680876,
     "upstream": "https://cdn.jsdelivr.net/gh/organui/bladder-3d@36674f5d09ba1c9c58a3f76c944705c23ee91375/public/models/bladder.glb",
     "defaultView": "Anterior",
     "views": [
@@ -4118,99 +4118,190 @@
           0,
           0
         ]
+      },
+      {
+        "name": "نمای جانبی راست",
+        "direction": [
+          -1,
+          0,
+          0
+        ]
       }
     ],
     "structures": [
       {
-        "id": "urinary-bladder",
-        "label": "مثانه",
-        "group": "دستگاه ادراری",
+        "id": "urinary_bladder_neck_smooth_muscle_back",
+        "label": "عضله صاف گردن مثانه",
+        "group": "گردن مثانه",
         "color": "#d39a7c",
-        "description": "مثانه بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
+        "description": "بخش عضلانی صاف گردن مثانه."
       },
       {
-        "id": "right-ureter",
-        "label": "میزنای راست",
-        "group": "دستگاه ادراری",
+        "id": "fundus_of_urinary_bladder_dome_front",
+        "label": "گنبد مثانه، بخش قدامی",
+        "group": "دیواره مثانه",
         "color": "#dcad86",
-        "description": "میزنای راست بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
+        "description": "بخش قدامی گنبد مثانه."
       },
       {
-        "id": "left-ureter",
-        "label": "میزنای چپ",
-        "group": "دستگاه ادراری",
+        "id": "fundus_of_urinary_bladder_dome_back",
+        "label": "گنبد مثانه، بخش خلفی",
+        "group": "دیواره مثانه",
         "color": "#e1b791",
-        "description": "میزنای چپ بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
+        "description": "بخش خلفی گنبد مثانه."
+      },
+      {
+        "id": "ureteral_orifice_R",
+        "label": "دهانه حالب راست",
+        "group": "دهانه‌های حالبی",
+        "color": "#c98572",
+        "description": "محل ورود حالب راست به مثانه."
+      },
+      {
+        "id": "ureteral_orifice_L",
+        "label": "دهانه حالب چپ",
+        "group": "دهانه‌های حالبی",
+        "color": "#a8828f",
+        "description": "محل ورود حالب چپ به مثانه."
+      },
+      {
+        "id": "fundus_of_urinary_bladder_base1_front",
+        "label": "قاعده مثانه، بخش قدامی",
+        "group": "دیواره مثانه",
+        "color": "#d39a7c",
+        "description": "بخش قدامی قاعده مثانه."
+      },
+      {
+        "id": "fundus_of_urinary_bladder_base1_back",
+        "label": "قاعده مثانه، بخش خلفی",
+        "group": "دیواره مثانه",
+        "color": "#dcad86",
+        "description": "بخش خلفی قاعده مثانه."
+      },
+      {
+        "id": "trigone_of_urinary_bladder",
+        "label": "مثلث مثانه",
+        "group": "ساختارهای داخلی",
+        "color": "#e1b791",
+        "description": "ناحیه مثلثی‌شکل میان دهانه‌های حالبی و دهانه داخلی پیشابراه."
+      },
+      {
+        "id": "detrusor_front",
+        "label": "عضله دترسور، بخش قدامی",
+        "group": "لایه‌های دیواره",
+        "color": "#c98572",
+        "description": "بخش قدامی عضلهٔ صاف دیواره مثانه."
+      },
+      {
+        "id": "detrusor_back",
+        "label": "عضله دترسور، بخش خلفی",
+        "group": "لایه‌های دیواره",
+        "color": "#a8828f",
+        "description": "بخش خلفی عضلهٔ صاف دیواره مثانه."
+      },
+      {
+        "id": "submucosa_front",
+        "label": "زیرمخاط، بخش قدامی",
+        "group": "لایه‌های دیواره",
+        "color": "#d39a7c",
+        "description": "لایه زیرمخاطی در بخش قدامی."
+      },
+      {
+        "id": "submucosa_back",
+        "label": "زیرمخاط، بخش خلفی",
+        "group": "لایه‌های دیواره",
+        "color": "#dcad86",
+        "description": "لایه زیرمخاطی در بخش خلفی."
+      },
+      {
+        "id": "mucosa_front",
+        "label": "مخاط، بخش قدامی",
+        "group": "لایه‌های دیواره",
+        "color": "#e1b791",
+        "description": "لایه مخاطی در بخش قدامی."
+      },
+      {
+        "id": "mucosa_back",
+        "label": "مخاط، بخش خلفی",
+        "group": "لایه‌های دیواره",
+        "color": "#c98572",
+        "description": "لایه مخاطی در بخش خلفی."
+      },
+      {
+        "id": "urothelium_front",
+        "label": "اپی‌تلیوم انتقالی، بخش قدامی",
+        "group": "لایه‌های دیواره",
+        "color": "#a8828f",
+        "description": "پوشش اوروتلیالی سطح داخلی در بخش قدامی."
+      },
+      {
+        "id": "urothelium_back",
+        "label": "اپی‌تلیوم انتقالی، بخش خلفی",
+        "group": "لایه‌های دیواره",
+        "color": "#d39a7c",
+        "description": "پوشش اوروتلیالی سطح داخلی در بخش خلفی."
+      },
+      {
+        "id": "mucosal_folds_front",
+        "label": "چین‌های مخاطی، بخش قدامی",
+        "group": "لایه‌های دیواره",
+        "color": "#dcad86",
+        "description": "چین‌های مخاطی در بخش قدامی."
+      },
+      {
+        "id": "mucosal_folds_back",
+        "label": "چین‌های مخاطی، بخش خلفی",
+        "group": "لایه‌های دیواره",
+        "color": "#e1b791",
+        "description": "چین‌های مخاطی در بخش خلفی."
+      },
+      {
+        "id": "internal_urethral_orifice",
+        "label": "دهانه داخلی پیشابراه",
+        "group": "دهانه‌ها",
+        "color": "#c98572",
+        "description": "محل آغاز پیشابراه در گردن مثانه."
       },
       {
         "id": "urethra",
         "label": "پیشابراه",
-        "group": "دستگاه ادراری",
-        "color": "#c98572",
-        "description": "پیشابراه بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
-      },
-      {
-        "id": "prostate",
-        "label": "غدهٔ پروستات",
-        "group": "اندام‌های تولیدمثل",
+        "group": "مسیر ادرار",
         "color": "#a8828f",
-        "description": "غدهٔ پروستات بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
+        "description": "لوله خروج ادرار از مثانه."
       },
       {
-        "id": "right-seminal-vesicle",
-        "label": "کیسهٔ منی راست",
-        "group": "اندام‌های تولیدمثل",
-        "color": "#b597a0",
-        "description": "کیسهٔ منی راست بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
+        "id": "ureter_L",
+        "label": "حالب چپ",
+        "group": "مسیر ادرار",
+        "color": "#d39a7c",
+        "description": "لوله انتقال ادرار از کلیه چپ به مثانه."
       },
       {
-        "id": "left-seminal-vesicle",
-        "label": "کیسهٔ منی چپ",
-        "group": "اندام‌های تولیدمثل",
-        "color": "#bea2aa",
-        "description": "کیسهٔ منی چپ بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
+        "id": "ureter_R",
+        "label": "حالب راست",
+        "group": "مسیر ادرار",
+        "color": "#dcad86",
+        "description": "لوله انتقال ادرار از کلیه راست به مثانه."
       },
       {
-        "id": "right-pubococcygeus",
-        "label": "ماهیچهٔ زهاری‌ـ‌دنبالچه‌ای راست",
-        "group": "کف لگن",
-        "color": "#b0675f",
-        "description": "ماهیچهٔ زهاری‌ـ‌دنبالچه‌ای راست بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
+        "id": "vesical_arteries",
+        "label": "سرخرگ‌های مثانه",
+        "group": "رگ‌های خونی",
+        "color": "#e1b791",
+        "description": "رگ‌های شریانی خون‌رسان به مثانه."
       },
       {
-        "id": "left-pubococcygeus",
-        "label": "ماهیچهٔ زهاری‌ـ‌دنبالچه‌ای چپ",
-        "group": "کف لگن",
-        "color": "#b8736a",
-        "description": "ماهیچهٔ زهاری‌ـ‌دنبالچه‌ای چپ بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
-      },
-      {
-        "id": "right-puborectalis",
-        "label": "ماهیچهٔ زهاری‌ـ‌راست‌روده‌ای راست",
-        "group": "کف لگن",
-        "color": "#9f5c57",
-        "description": "ماهیچهٔ زهاری‌ـ‌راست‌روده‌ای راست بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
-      },
-      {
-        "id": "left-puborectalis",
-        "label": "ماهیچهٔ زهاری‌ـ‌راست‌روده‌ای چپ",
-        "group": "کف لگن",
-        "color": "#a96862",
-        "description": "ماهیچهٔ زهاری‌ـ‌راست‌روده‌ای چپ بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
-      },
-      {
-        "id": "rectum",
-        "label": "راست‌روده",
-        "group": "اندام‌های مجاور",
-        "color": "#8f9e8a",
-        "description": "راست‌روده بخشی از دستگاه ادراری است و در پالایش خون، انتقال ادرار، ذخیرهٔ آن یا تخلیهٔ ادرار نقش دارد."
+        "id": "vesical_veins",
+        "label": "سیاهرگ‌های مثانه",
+        "group": "رگ‌های خونی",
+        "color": "#c98572",
+        "description": "رگ‌های وریدی تخلیه‌کننده خون مثانه."
       }
     ],
     "attribution": {
-      "credit": "BodyParts3D, © The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan",
-      "license": "CC BY-SA 2.1 JP",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en",
-      "source": "https://github.com/organui/bladder-3d/blob/36674f5d09ba1c9c58a3f76c944705c23ee91375/public/models/ATTRIBUTION.md"
+      "credit": "مدل سه‌بعدی مثانهٔ کامل بارگذاری‌شده در مخزن پروژه.",
+      "source": "public/models/organs/bladder-complete.glb",
+      "license": "اطلاعات مجوز منبع اصلی فایل باید جداگانه بررسی شود."
     },
     "size": [
       1.4516780376434326,
@@ -5169,6 +5260,137 @@
       "credit": "مدل سه‌بعدی نخاع بارگذاری‌شده در مخزن پروژه.",
       "source": "public/models/organs/spinal-cord-v3.glb",
       "license": "مجوز و منبع اصلی مدل باید مطابق اطلاعات ارائه‌دهندهٔ فایل درج شود."
+    }
+  },
+  "thymus": {
+    "name": "تیموس",
+    "src": "models/organs/thymus-v2.glb",
+    "bytes": 1145584,
+    "defaultView": "Anterior",
+    "views": [
+      {
+        "name": "نمای قدامی",
+        "direction": [
+          0,
+          0,
+          1
+        ]
+      },
+      {
+        "name": "نمای خلفی",
+        "direction": [
+          0,
+          0,
+          -1
+        ]
+      },
+      {
+        "name": "نمای جانبی چپ",
+        "direction": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "name": "نمای جانبی راست",
+        "direction": [
+          -1,
+          0,
+          0
+        ]
+      }
+    ],
+    "structures": [
+      {
+        "id": "capsule_L_front",
+        "label": "کپسول لوب چپ، بخش قدامی",
+        "group": "پوشش تیموس",
+        "color": "#c98e83",
+        "description": "بخش قدامی کپسول لوب چپ تیموس."
+      },
+      {
+        "id": "capsule_L_back",
+        "label": "کپسول لوب چپ، بخش خلفی",
+        "group": "پوشش تیموس",
+        "color": "#c7a577",
+        "description": "بخش خلفی کپسول لوب چپ تیموس."
+      },
+      {
+        "id": "capsule_R_front",
+        "label": "کپسول لوب راست، بخش قدامی",
+        "group": "پوشش تیموس",
+        "color": "#aa847d",
+        "description": "بخش قدامی کپسول لوب راست تیموس."
+      },
+      {
+        "id": "capsule_R_back",
+        "label": "کپسول لوب راست، بخش خلفی",
+        "group": "پوشش تیموس",
+        "color": "#9b8d83",
+        "description": "بخش خلفی کپسول لوب راست تیموس."
+      },
+      {
+        "id": "lobules_front",
+        "label": "لوبول‌های تیموس",
+        "group": "بافت تیموس",
+        "color": "#c98e83",
+        "description": "لوبول‌های قابل مشاهده در نمای قدامی."
+      },
+      {
+        "id": "cortex_back",
+        "label": "قشر تیموس",
+        "group": "بافت تیموس",
+        "color": "#c7a577",
+        "description": "بخش قشری لوبول‌های تیموس."
+      },
+      {
+        "id": "medulla_back",
+        "label": "مدولای تیموس",
+        "group": "بافت تیموس",
+        "color": "#aa847d",
+        "description": "بخش مرکزی لوبول‌های تیموس."
+      },
+      {
+        "id": "interlobular_septa",
+        "label": "تیغه‌های بین‌لوبولی",
+        "group": "بافت همبند",
+        "color": "#9b8d83",
+        "description": "تیغه‌های بافت همبند جداکننده لوبول‌ها."
+      },
+      {
+        "id": "hassall_corpuscles",
+        "label": "اجسام هاسال",
+        "group": "بافت تیموس",
+        "color": "#c98e83",
+        "description": "ساختارهای ویژه موجود در مدولای تیموس."
+      },
+      {
+        "id": "arteries",
+        "label": "سرخرگ‌های تیموس",
+        "group": "رگ‌های خونی",
+        "color": "#c7a577",
+        "description": "رگ‌های شریانی خون‌رسان به تیموس."
+      },
+      {
+        "id": "veins",
+        "label": "سیاهرگ‌های تیموس",
+        "group": "رگ‌های خونی",
+        "color": "#aa847d",
+        "description": "رگ‌های وریدی تخلیه‌کننده خون تیموس."
+      },
+      {
+        "id": "lymphatics",
+        "label": "عروق لنفاوی تیموس",
+        "group": "عروق لنفاوی",
+        "color": "#9b8d83",
+        "description": "عروق لنفاوی مرتبط با بافت تیموس."
+      }
+    ],
+    "attribution": {
+      "credit": "مدل سه‌بعدی تیموس بارگذاری‌شده در مخزن پروژه.",
+      "source": "public/models/organs/thymus-v2.glb",
+      "license": "اطلاعات مجوز منبع اصلی فایل باید جداگانه بررسی شود."
     }
   }
 }
