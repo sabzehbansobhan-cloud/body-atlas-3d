@@ -55,11 +55,18 @@ export const ORGANS = {
     caption: "برای نگهداری ادرار باز می‌شود و برای تخلیه منقبض می‌شود.",
   },
   kidneys: {
-    title: 'کلیه چپ', latin: 'Ren sinister', system: 'urinary', concepts: ['kidney'],
+    title: 'کلیه', latin: 'Ren', system: 'urinary', concepts: ['kidney'],
     tags: ['Organ', 'Filter'],
     text: "دو اندام لوبیایی‌شکل در بخش پشتی شکم هستند. آن‌ها خون را بارها در روز پالایش می‌کنند و تعادل آب و نمک‌های بدن را حفظ می‌کنند.",
     facts: [['flow', 'Filtered per day', '≈ 180 L'], ['ruler', 'Length', '≈ 11 cm each']],
     caption: "دو پالایشگر کوچک برای تصفیهٔ خون.",
+  },
+  thymus: {
+    title: 'تیموس', latin: 'Thymus', system: 'lymphatic',
+    tags: ['Organ', 'Immune system', 'Thymus'],
+    text: "تیموس اندامی از دستگاه لنفاوی و ایمنی است که در بلوغ و آموزش لنفوسیت‌های T نقش دارد. این اندام از دو لوب تشکیل شده و در بخش بالایی قفسهٔ سینه، پشت جناغ قرار دارد.",
+    facts: [['layers', 'Main lobes', 'Two'], ['link', 'Main role', 'T-cell maturation']],
+    caption: "اندامی مهم در آموزش و تکامل لنفوسیت‌های T.",
   },
   liver: {
     title: 'کبد و کیسه صفرا', latin: 'Hepar', system: 'digestive', concepts: ['liver'],
