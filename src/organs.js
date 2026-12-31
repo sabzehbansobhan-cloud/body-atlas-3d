@@ -55,7 +55,7 @@ export const ORGANS = {
     caption: "برای نگهداری ادرار باز می‌شود و برای تخلیه منقبض می‌شود.",
   },
   kidneys: {
-    title: 'کلیه‌ها', latin: 'Renes', system: 'urinary', concepts: ['kidney'],
+    title: 'کلیه چپ', latin: 'Ren sinister', system: 'urinary', concepts: ['kidney'],
     tags: ['Organ', 'Filter'],
     text: "دو اندام لوبیایی‌شکل در بخش پشتی شکم هستند. آن‌ها خون را بارها در روز پالایش می‌کنند و تعادل آب و نمک‌های بدن را حفظ می‌کنند.",
     facts: [['flow', 'Filtered per day', '≈ 180 L'], ['ruler', 'Length', '≈ 11 cm each']],
